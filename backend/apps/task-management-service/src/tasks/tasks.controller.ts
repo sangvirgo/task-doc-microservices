@@ -32,6 +32,7 @@ import {
   TaskContextDto,
   TaskSubmissionDto,
 } from './tasks.service';
+import { parseTaskStatisticsQuery, TaskStatisticsService } from './task-statistics.service';
 import { PermissionClient } from '../permissions/permission.client';
 import { AuditClient } from '../audit/audit.client';
 import { UserRoleClient } from '../users/user-role.client';
@@ -51,6 +52,7 @@ const createTaskSchema = z.object({
   title: z.string().min(1),
   description: z.string().optional(),
   assignee_id: z.string().uuid().optional(),
+  reviewer_id: z.string().uuid().nullable().optional(),
   parent_task_id: z.string().uuid().optional(),
   deadline: z.string().datetime().optional(),
 });
@@ -128,6 +130,7 @@ export class TasksController {
     private readonly permissionClient: PermissionClient,
     private readonly auditClient: AuditClient,
     private readonly userRoleClient: UserRoleClient,
+    private readonly taskStatisticsService: TaskStatisticsService,
   ) {}
 
   /**
@@ -138,6 +141,16 @@ export class TasksController {
   @ApiOperation({ summary: 'Get task context for internal service authorization' })
   async getInternalTaskContext(@Param('id') taskId: string): Promise<TaskContextDto> {
     return this.tasksService.getTaskContext(taskId);
+  }
+
+  @Get('internal/statistics')
+  @ApiOperation({ summary: 'Get task statistics for an internal aggregator' })
+  async getInternalStatistics(
+    @Query() query: Record<string, unknown>,
+    @CurrentUser() user: AuthContext,
+  ) {
+    const parsed = parseTaskStatisticsQuery(query);
+    return this.taskStatisticsService.getOverview({ ...parsed, caller: user });
   }
 
   @Get()
@@ -198,6 +211,9 @@ export class TasksController {
     if (parsed.data.assignee_id) {
       await this.userRoleClient.assertEmployee(parsed.data.assignee_id);
     }
+    if (parsed.data.reviewer_id) {
+      await this.userRoleClient.assertEmployee(parsed.data.reviewer_id);
+    }
 
     return this.tasksService
       .createTask({
@@ -205,6 +221,7 @@ export class TasksController {
         description: parsed.data.description,
         creator_id: user.userId,
         assignee_id: parsed.data.assignee_id,
+        reviewer_id: parsed.data.reviewer_id,
         parent_task_id: parsed.data.parent_task_id,
         deadline: parsed.data.deadline ? new Date(parsed.data.deadline) : undefined,
         correlation_id: getCorrelationId() ?? randomUUID(),
