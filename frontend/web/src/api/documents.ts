@@ -1,5 +1,6 @@
 import { gatewayClient } from './client';
 import type { Document, DocumentUploadResult, DocumentVersion, DownloadTicket, PreviewSession, TaskDocument } from '@/types/document';
+import type { Grant } from '@/types/grant';
 import type { PaginatedResponse } from '@/types/pagination';
 
 const pageQuery = (page: number, pageSize: number) => `page=${page}&page_size=${pageSize}`;
@@ -10,6 +11,7 @@ export const documentsApi = {
   get: (id: string) => gatewayClient.get<Document>(`/documents/${encodeURIComponent(id)}`),
   versions: (id: string) => gatewayClient.getList<DocumentVersion>(`/documents/${encodeURIComponent(id)}/versions`),
   taskDocuments: (taskId: string) => gatewayClient.getList<TaskDocument>(`/tasks/${encodeURIComponent(taskId)}/documents`),
+  addGrant: (taskId: string, documentId: string, grant: { actor_id: string; permissions: string[]; expires_at: string; parent_grant_id?: string }) => gatewayClient.post<Grant>(`/tasks/${encodeURIComponent(taskId)}/documents/${encodeURIComponent(documentId)}/grants`, grant),
   taskDocumentsPage: (taskId: string, page = 1, pageSize = 20): Promise<PaginatedResponse<TaskDocument>> => gatewayClient.getPage<TaskDocument>(`/tasks/${encodeURIComponent(taskId)}/documents?${pageQuery(page, pageSize)}`),
   attachToTask: (taskId: string, documentId: string, grants: Array<{ actor_id: string; permissions: string[]; expires_at: string }>) => gatewayClient.post<DocumentUploadResult>(`/tasks/${encodeURIComponent(taskId)}/documents`, { document_id: documentId, grants }),
   detachFromTask: (taskId: string, documentId: string) => gatewayClient.delete<void>(`/tasks/${encodeURIComponent(taskId)}/documents/${encodeURIComponent(documentId)}`),

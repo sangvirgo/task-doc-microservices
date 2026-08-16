@@ -29,17 +29,16 @@ RUN cd backend && pnpm exec prisma generate --schema prisma/authentication-ident
     pnpm exec prisma generate --schema prisma/security-monitoring-service/schema.prisma
 RUN cd backend && pnpm exec nest build "${APP}"
 
-FROM base AS runtime
-ARG APP
-ENV APP=${APP}
+FROM base AS runtime-base
 ENV NODE_ENV=production
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/backend/node_modules/@prisma ./node_modules/@prisma
-COPY --from=build /app/backend/dist ./dist
-COPY --from=build /app/backend/package.json ./package.json
-COPY --from=build /app/backend/prisma ./prisma
 USER root
 RUN apk add --no-cache libreoffice poppler-utils imagemagick fontconfig ttf-dejavu
+
+FROM runtime-base AS runtime
+COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/backend/node_modules/@prisma ./node_modules/@prisma
+COPY --from=build --chown=node:node /app/backend/package.json ./package.json
+COPY --from=build --chown=node:node /app/backend/prisma ./prisma
 RUN cd /tmp && npm install prisma@6 && \
     for dir in /tmp/node_modules/*; do \
       name=$(basename "$dir"); \
@@ -47,7 +46,9 @@ RUN cd /tmp && npm install prisma@6 && \
         cp -rn "$dir" "/app/node_modules/$name" 2>/dev/null || true; \
       fi; \
     done && \
-    rm -rf /tmp/node_modules && \
-    chown -R node:node /app
+    rm -rf /tmp/node_modules
+ARG APP
+ENV APP=${APP}
+COPY --from=build --chown=node:node /app/backend/dist ./dist
 USER node
 CMD ["sh", "-c", "PRISMA=$(find node_modules/.pnpm -name 'index.js' -path '*/prisma/build/*' | head -1) && if [ -d prisma/${APP} ]; then node $PRISMA migrate deploy --schema prisma/${APP}/schema.prisma 2>&1 || true; fi && node dist/apps/${APP}/src/main.js"]

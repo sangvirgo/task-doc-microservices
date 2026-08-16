@@ -46,6 +46,23 @@ it('renders permission-scoped work, document and activity overview', async () =>
   expect(mocks.overview).toHaveBeenCalledWith('ME', expect.any(String), expect.any(String));
 });
 
+it('makes blocked activity understandable with a friendly status and hint', async () => {
+  mocks.overview.mockResolvedValueOnce({
+    scope: 'ME',
+    range: { from: '2026-07-12', to: '2026-08-10' },
+    summary: { total_tasks: 1, in_progress_tasks: 0, approved_tasks: 0, overdue_tasks: 1, visible_documents: 0, task_documents: 0, security_alerts: 0 },
+    task_status: { CREATED: 0, ASSIGNED: 0, IN_PROGRESS: 0, WAITING_REVIEW: 0, APPROVED: 0, NEED_REVISION: 0, REJECTED: 0, CANCELLED: 0 },
+    task_trend: [],
+    recent_activity: [{ id: 'activity-blocked', type: 'TASK_BLOCKED', message: 'Task blocked: ádf', created_at: '2026-08-08T23:00:54Z' }],
+  });
+
+  render(<WorkspaceOverview />);
+
+  expect(await screen.findByText('Task blocked: ádf')).toBeVisible();
+  expect(screen.getByText('BỊ CHẶN')).toBeVisible();
+  expect(screen.getByText('Công việc này đang bị tạm dừng.')).toBeVisible();
+});
+
 it('shows organization cards for an admin without adding another API flow', async () => {
   window.sessionStorage.setItem('c17.web.session.v1', JSON.stringify({ access_token: 'token', refresh_token: 'refresh', expires_in_seconds: 3600, role: 'ADMIN', userId: 'admin-id', expiresAt: Date.now() + 3600000 }));
   mocks.overview.mockResolvedValueOnce({

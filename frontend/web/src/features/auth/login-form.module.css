@@ -28,11 +28,18 @@
 .card input::placeholder { color: #8993a5; }
 .card input:hover { border-color: #8590a3; background: white; }
 .card input:focus { outline: none; border-color: #0c66e4; background: white; box-shadow: 0 0 0 4px #0c66e426; }
+.passwordField { position: relative; display: block; }
+.passwordField input { width: 100%; padding-right: 46px; }
+.togglePassword { position: absolute; top: 50%; right: 6px; display: grid; min-height: auto; place-items: center; padding: 8px; border: 0; border-radius: 6px; color: #626f86; background: transparent; transform: translateY(-50%); cursor: pointer; }
+.togglePassword:hover { color: #0c66e4; background: #eef3fd; box-shadow: none; transform: translateY(-50%); }
+.togglePassword:focus-visible { outline: none; box-shadow: 0 0 0 3px #0c66e426; }
+.togglePassword:disabled { cursor: wait; opacity: .7; }
 .submit { display: flex; min-height: 52px; align-items: center; justify-content: space-between; margin-top: 6px; padding: 0 17px 0 19px; border: 0; border-radius: 8px; color: white; background: #0c66e4; font-weight: 800; box-shadow: 0 8px 16px #0c66e426; }
 .submit:hover { background: #0747a6; box-shadow: 0 10px 20px #0c66e43b; transform: translateY(-1px); }
 .submit span { font-size: 1.2rem; font-weight: 400; }
 .card button:disabled { cursor: wait; opacity: .7; }
 .error { margin: 0; padding: 11px 13px; border: 1px solid #ffbdad; border-radius: 7px; color: #ae2e24; background: #fff4f2; font-size: .82rem; line-height: 1.45; }
+.success { margin: 0; padding: 11px 13px; border: 1px solid #4bce97; border-radius: 7px; color: #216e4e; background: #f3fcf6; font-size: .82rem; line-height: 1.45; }
 .divider { display: flex; align-items: center; gap: 12px; margin: 30px 0 12px; color: #8993a5; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
 .divider::before, .divider::after { flex: 1; height: 1px; content: ''; background: #e5e7eb; }
 .securityNote { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 0; color: #626f86; font-size: .75rem; }

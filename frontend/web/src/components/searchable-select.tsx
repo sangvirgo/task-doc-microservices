@@ -41,7 +41,7 @@ export function SearchableSelect({ children, name, value, defaultValue, required
 
   const filtered = useMemo(() => {
     const keyword = normalize(query);
-    return options.filter(option => !option.disabled && (!keyword || normalize(option.label).includes(keyword)));
+    return options.filter(option => !keyword || normalize(option.label).includes(keyword));
   }, [options, query]);
 
   useEffect(() => {
@@ -80,6 +80,8 @@ export function SearchableSelect({ children, name, value, defaultValue, required
   }, [controlled, initialValue]);
 
   const choose = (nextValue: string) => {
+    const option = options.find(candidate => candidate.value === nextValue);
+    if (option?.disabled) return;
     if (!controlled) setInternalValue(nextValue);
     onChange?.({ target: { value: nextValue }, currentTarget: { value: nextValue } });
     setQuery('');
@@ -92,8 +94,12 @@ export function SearchableSelect({ children, name, value, defaultValue, required
       event.preventDefault();
       if (!open) setOpen(true);
       const direction = event.key === 'ArrowDown' ? 1 : -1;
-      setActiveIndex(current => Math.max(0, Math.min(filtered.length - 1, current + direction)));
-    } else if (event.key === 'Enter' && open && filtered[activeIndex]) {
+      setActiveIndex(current => {
+        let next = Math.max(0, Math.min(filtered.length - 1, current + direction));
+        while (next >= 0 && next < filtered.length && filtered[next].disabled) next += direction;
+        return Math.max(0, Math.min(filtered.length - 1, next));
+      });
+    } else if (event.key === 'Enter' && open && filtered[activeIndex] && !filtered[activeIndex].disabled) {
       event.preventDefault();
       choose(filtered[activeIndex].value);
     } else if (event.key === 'Escape') {
@@ -109,7 +115,7 @@ export function SearchableSelect({ children, name, value, defaultValue, required
       <button type="button" tabIndex={-1} aria-hidden="true" disabled={disabled} onClick={() => { setOpen(current => !current); setQuery(''); inputRef.current?.focus(); }}>⌄</button>
     </div>
     {open && !disabled && <div id={listboxId} className={styles.menu} role="listbox">
-      {filtered.length > 0 ? filtered.map((option, index) => <button type="button" role="option" aria-selected={option.value === selectedValue} className={`${styles.option} ${index === activeIndex ? styles.active : ''} ${option.value === selectedValue ? styles.selected : ''}`} key={`${option.value}-${index}`} onMouseEnter={() => setActiveIndex(index)} onMouseDown={event => event.preventDefault()} onClick={() => choose(option.value)}><span>{option.label}</span>{option.value === selectedValue && <i>✓</i>}</button>) : <p className={styles.empty}>Không tìm thấy kết quả phù hợp</p>}
+      {filtered.length > 0 ? filtered.map((option, index) => option.disabled ? <button type="button" role="option" aria-selected="false" aria-disabled="true" disabled className={`${styles.option} ${styles.disabledOption}`} key={`${option.value}-${index}`}><span>{option.label}</span><i>Đã cấp</i></button> : <button type="button" role="option" aria-selected={option.value === selectedValue} className={`${styles.option} ${index === activeIndex ? styles.active : ''} ${option.value === selectedValue ? styles.selected : ''}`} key={`${option.value}-${index}`} onMouseEnter={() => setActiveIndex(index)} onMouseDown={event => event.preventDefault()} onClick={() => choose(option.value)}><span>{option.label}</span>{option.value === selectedValue && <i>✓</i>}</button>) : <p className={styles.empty}>Không tìm thấy kết quả phù hợp</p>}
     </div>}
   </div>;
 }

@@ -299,6 +299,7 @@ export class PermissionsController {
   @ApiOperation({ summary: 'List grants with filters' })
   async listGrants(
     @Query('actor_id') actor_id?: string,
+    @Query('grantor_id') grantor_id?: string,
     @Query('resource_type') resource_type?: string,
     @Query('resource_id') resource_id?: string,
     @Query('status') status?: string,
@@ -313,9 +314,13 @@ export class PermissionsController {
     if (caller?.role === 'EMPLOYEE' && actor_id && actor_id !== caller.userId) {
       throw new ForbiddenException('Employees may only list their own grants');
     }
+    if (caller?.role === 'EMPLOYEE' && grantor_id && grantor_id !== caller.userId) {
+      throw new ForbiddenException('Employees may only list grants they issued');
+    }
     return this.permissionService.listGrants(
       {
-        actor_id: caller?.role === 'EMPLOYEE' ? caller.userId : actor_id,
+        actor_id: caller?.role === 'EMPLOYEE' && !grantor_id ? caller.userId : actor_id,
+        grantor_id: caller?.role === 'EMPLOYEE' && grantor_id ? caller.userId : grantor_id,
         resource_type,
         resource_id,
         status,

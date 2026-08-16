@@ -34,17 +34,13 @@ export function TaskList() {
   const [failed, setFailed] = useState(false);
   const [notice, setNotice] = useState('');
 
-  const load = () => { setFailed(false); setItems(null); tasksApi.list(status ? { status } : {}).then(setItems).catch(() => setFailed(true)); };
+  const load = () => { tasksApi.invalidateListCache?.(); setFailed(false); setItems(null); tasksApi.list(status ? { status } : {}).then(setItems).catch(() => setFailed(true)); };
   useEffect(load, [status]);
   useEffect(() => {
     let cancelled = false;
-    const refreshDirectory = () => { adminApi.directory().then(items => { if (!cancelled) setMembers(items); }).catch(() => undefined); };
-    refreshDirectory();
-    const focus = () => refreshDirectory();
-    window.addEventListener('focus', focus);
-    const timer = composerOpen ? window.setInterval(refreshDirectory, 5_000) : undefined;
-    return () => { cancelled = true; window.removeEventListener('focus', focus); if (timer) window.clearInterval(timer); };
-  }, [composerOpen]);
+    adminApi.directory().then(items => { if (!cancelled) setMembers(items); }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
 
   const memberById = (id: string | null) => members.find(member => member.id === id);
   const currentUserId = readSession()?.userId;

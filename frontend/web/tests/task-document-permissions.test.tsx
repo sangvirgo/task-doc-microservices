@@ -27,6 +27,10 @@ it('routes PREVIEW-only access to a secure preview session and never creates a d
   expect(downloadButton).toBeDisabled();
   expect(screen.queryByRole('button', { name: 'Detach' })).not.toBeInTheDocument();
 
+  fireEvent.click(screen.getByRole('button', { name: 'Bao cao' }));
+  await waitFor(() => expect(mocks.createPreviewSession).toHaveBeenCalledWith('document-id', 1, 'task-id'));
+  expect(await screen.findByLabelText('Preview only warning')).toBeInTheDocument();
+
   fireEvent.click(previewButton);
   await waitFor(() => expect(mocks.createPreviewSession).toHaveBeenCalledWith('document-id', 1, 'task-id'));
   expect(mocks.ticket).not.toHaveBeenCalled();

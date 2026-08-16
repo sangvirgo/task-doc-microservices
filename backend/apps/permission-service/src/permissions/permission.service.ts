@@ -430,6 +430,7 @@ export class PermissionService {
   async listGrants(
     filters?: {
       actor_id?: string;
+      grantor_id?: string;
       resource_type?: string;
       resource_id?: string;
       status?: string;

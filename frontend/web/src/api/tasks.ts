@@ -3,13 +3,36 @@ import type { Activity, AncestorTaskSummary, CreateTaskInput, Participant, Task,
 import type { PaginatedResponse } from '@/types/pagination';
 
 const pageQuery = (page: number, pageSize: number) => `page=${page}&page_size=${pageSize}`;
+const TASK_LIST_CACHE_TTL_MS = 5_000;
+const taskListCache = new Map<string, { items: Task[]; expiresAt: number }>();
+const taskListRequests = new Map<string, Promise<Task[]>>();
+
 const query = (filters: Record<string, string>) => {
   const value = new URLSearchParams(filters).toString();
   return value ? `?${value}` : '';
 };
 
 export const tasksApi = {
-  list: (filters: Record<string, string> = {}) => gatewayClient.getList<Task>(`/tasks${query(filters)}`),
+  list: (filters: Record<string, string> = {}) => {
+    const path = `/tasks${query(filters)}`;
+    const now = Date.now();
+    const cached = taskListCache.get(path);
+    if (cached && cached.expiresAt > now) return Promise.resolve(cached.items);
+    const pending = taskListRequests.get(path);
+    if (pending) return pending;
+
+    const request = gatewayClient.getList<Task>(path)
+      .then(items => {
+        taskListCache.set(path, { items, expiresAt: Date.now() + TASK_LIST_CACHE_TTL_MS });
+        return items;
+      })
+      .finally(() => {
+        if (taskListRequests.get(path) === request) taskListRequests.delete(path);
+      });
+    taskListRequests.set(path, request);
+    return request;
+  },
+  invalidateListCache: () => taskListCache.clear(),
   listPage: (filters: Record<string, string> = {}) => gatewayClient.getPage<Task>(`/tasks${query(filters)}`),
   children: (parentTaskId: string) => gatewayClient.getList<Task>(`/tasks?parent_task_id=${encodeURIComponent(parentTaskId)}`),
   childrenPage: (parentTaskId: string, page = 1, pageSize = 20) => gatewayClient.getPage<Task>(`/tasks?parent_task_id=${encodeURIComponent(parentTaskId)}&${pageQuery(page, pageSize)}`),
