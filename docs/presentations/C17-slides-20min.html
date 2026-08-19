@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hệ thống giao việc & chia sẻ tài liệu số trong tổ chức — Nhóm C17</title>
+<style>
+  :root{
+    --blue:#1a4b8c; --blue-2:#2f6bb3; --gold:#c9a227; --ink:#152238;
+    --muted:#5a6b85; --line:#dde5f0; --bg:#eef3fb; --card:#ffffff;
+    --red:#c0392b; --red-bg:#fdecea; --green:#1e8e5a; --green-bg:#e8f6ef;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:"Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    background:var(--bg); color:var(--ink); overflow:hidden;
+  }
+  .deck{position:relative; width:100vw; height:100vh;}
+  .slide{
+    position:absolute; inset:0; display:none; flex-direction:column;
+    padding:4% 6%; background:var(--bg); overflow:hidden;
+  }
+  .slide.active{display:flex;}
+  .slide.t-cover{background:linear-gradient(135deg,var(--blue) 0%, var(--blue-2) 70%); color:#fff;}
+  .slide.t-cover::after{content:""; position:absolute; right:-8%; bottom:-12%; width:55%; height:60%;
+    background:radial-gradient(circle at 30% 30%, rgba(201,162,39,.28), transparent 60%);
+    border-radius:50%; z-index:0;}
+  .cover-inner{position:relative; z-index:1; height:100%; display:flex; flex-direction:column; justify-content:space-between;}
+
+  .brand{font-size:.8rem; letter-spacing:.28em; text-transform:uppercase; opacity:.9;}
+  h1{font-size:clamp(1.6rem,4vw,3.2rem); line-height:1.15; font-weight:700;}
+  h1 .accent{color:#ffd97a;}
+  .sub{font-size:clamp(.95rem,1.6vw,1.3rem); opacity:.95;}
+  .members{font-size:clamp(.85rem,1.3vw,1.05rem); line-height:1.7; opacity:.95;}
+  .members b{color:#ffd97a;}
+
+  /* cover illustration (pure CSS) */
+  .hero-ill{position:relative; width:250px; height:200px; margin:0 auto;}
+  .hero-ill .doc{position:absolute; left:0; top:14px; width:150px; height:116px;
+    background:#fff; border-radius:10px 4px 10px 10px; padding:14px 16px;
+    box-shadow:0 10px 24px rgba(0,0,0,.28);}
+  .hero-ill .doc:before{content:""; position:absolute; top:0; right:0;
+    border-style:solid; border-width:0 32px 32px 0;
+    border-color:#ffd97a #ffd97a #fff #fff; border-radius:0 8px 0 0;}
+  .hero-ill .doc .l{height:7px; border-radius:4px; background:#c9d6ea; margin-bottom:9px;}
+  .hero-ill .doc .l.b{background:var(--blue); width:70%;}
+  .hero-ill .doc .l.g{background:#e4eaf5;}
+  .hero-ill .shield{position:absolute; right:2px; bottom:2px; width:104px; height:122px;
+    background:linear-gradient(135deg,#ffd97a,#e0b93f);
+    clip-path:polygon(50% 0,100% 25%,100% 74%,50% 100%,0 74%,0 25%);
+    display:grid; place-items:center; box-shadow:0 8px 18px rgba(0,0,0,.25);}
+  .hero-ill .shield .chk{color:var(--blue); font-weight:800; font-size:2.4rem;}
+  .hero-ill .linkline{position:absolute; left:128px; top:70px; width:74px; height:2px;
+    background:rgba(255,255,255,.7);}
+  .hero-ill .linkline:after{content:""; position:absolute; right:-1px; top:50%; transform:translateY(-50%);
+    border:5px solid transparent; border-left:7px solid rgba(255,255,255,.7);}
+  .hero-ill .glow{position:absolute; left:-30px; top:-26px; width:120px; height:120px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.22);}
+  .hero-ill .glow.g2{left:auto; right:-34px; top:auto; bottom:-30px;}
+
+  .kicker{font-size:.78rem; letter-spacing:.22em; text-transform:uppercase; color:var(--blue-2); font-weight:700; margin-bottom:.35rem;}
+  .slide h2{font-size:clamp(1.3rem,2.9vw,2.25rem); color:var(--blue); margin-bottom:1.1rem; border-bottom:3px solid var(--gold); padding-bottom:.4rem;}
+  .slide p.lead{font-size:clamp(.9rem,1.4vw,1.1rem); color:var(--muted); margin-bottom:1rem;}
+
+  .grid{display:grid; gap:.9rem;}
+  .cols-2{grid-template-columns:repeat(2,1fr);}
+  .cols-3{grid-template-columns:repeat(3,1fr);}
+  .card{background:var(--card); border:1px solid var(--line); border-left:5px solid var(--blue-2);
+    border-radius:10px; padding:.95rem 1.1rem; box-shadow:0 2px 6px rgba(20,40,80,.06);}
+  .card.gold{border-left-color:var(--gold);}
+  .card.green{border-left-color:var(--green);}
+  .card.red{border-left-color:var(--red);}
+  .card h4{color:var(--blue); font-size:.98rem; margin-bottom:.3rem;}
+  .card p{font-size:.88rem; color:#33415c; line-height:1.5;}
+
+  ul.plain{list-style:none; display:flex; flex-direction:column; gap:.5rem;}
+  ul.plain li{position:relative; padding-left:1.5rem; font-size:clamp(.9rem,1.4vw,1.08rem); line-height:1.5;}
+  ul.plain li::before{content:"▸"; position:absolute; left:0; color:var(--gold); font-weight:700;}
+
+  /* ===== flow diagrams (pure CSS) ===== */
+  .flowv{display:flex; flex-direction:column; align-items:center; margin-top:.4rem;}
+  .fstep{background:var(--card); border:1px solid var(--line); border-left:5px solid var(--blue-2);
+    border-radius:10px; padding:.55rem 1rem; min-width:260px; max-width:600px; text-align:center;
+    box-shadow:0 2px 6px rgba(20,40,80,.06);}
+  .fstep.gold{border-left-color:var(--gold);}
+  .fstep.green{border-left-color:var(--green); background:var(--green-bg);}
+  .fstep.red{border-left-color:var(--red); background:var(--red-bg);}
+  .fstep .t{font-weight:700; color:var(--blue); font-size:.98rem; line-height:1.3;}
+  .fstep.green .t{color:var(--green);}
+  .fstep.red .t{color:var(--red);}
+  .fstep .d{font-size:.82rem; color:#44536e; margin-top:.1rem;}
+  .fconn{height:22px; width:2px; background:var(--blue-2); position:relative;}
+  .fconn::after{content:""; position:absolute; left:50%; bottom:0; transform:translateX(-50%);
+    border:6px solid transparent; border-top:7px solid var(--blue-2);}
+  .jsplit{display:flex; width:min(92%,760px); gap:2rem; align-items:flex-start; justify-content:center;}
+  .jcol{flex:1; display:flex; flex-direction:column; align-items:center;}
+  .jcol .fconn{background:var(--muted);}
+  .jcol .fconn::after{border-top-color:var(--muted);}
+  .jlbl{font-weight:800; font-size:.82rem; color:var(--muted); letter-spacing:.06em; margin-bottom:.15rem;}
+  .jlbl.no{color:var(--red);}
+  .jlbl.yes{color:var(--green);}
+  .frow2{display:flex; gap:1.6rem; align-items:stretch; justify-content:center; flex-wrap:wrap;}
+  .frow2 .fstep{min-width:230px;}
+  .fstep.small{min-width:200px; padding:.5rem .9rem;}
+  .flowh{display:flex; align-items:stretch; justify-content:center; flex-wrap:wrap; gap:.3rem;}
+  .hstep{flex:1 1 130px; min-width:150px; max-width:190px; background:var(--card); border:1px solid var(--line);
+    border-top:4px solid var(--blue-2); border-radius:10px; padding:.6rem .7rem; text-align:center;
+    box-shadow:0 2px 6px rgba(20,40,80,.06);}
+  .hstep.gold{border-top-color:var(--gold);}
+  .hstep.green{border-top-color:var(--green); background:var(--green-bg);}
+  .hstep .n{display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%;
+    background:var(--blue); color:#fff; font-weight:800; font-size:.8rem; margin-bottom:.35rem;}
+  .hstep .t{font-weight:700; color:var(--ink); font-size:.9rem; line-height:1.3;}
+  .hstep .d{font-size:.78rem; color:var(--muted); margin-top:.2rem; line-height:1.4;}
+  .hlink{width:26px; height:2px; background:var(--blue-2); position:relative; align-self:center;}
+  .hlink::after{content:""; position:absolute; right:0; top:50%; transform:translateY(-50%);
+    border:5px solid transparent; border-left:6px solid var(--blue-2);}
+  .hstep.green + .hlink{background:var(--green);}
+  .hstep.green + .hlink::after{border-left-color:var(--green);}
+  .caption{font-size:.82rem; color:var(--muted); text-align:center; margin-top:.7rem; line-height:1.5;}
+
+  table.tbl{width:100%; border-collapse:collapse; font-size:clamp(.76rem,1.15vw,.93rem); background:#fff;}
+  table.tbl th{background:var(--blue); color:#fff; text-align:left; padding:.45rem .7rem;}
+  table.tbl td{border:1px solid var(--line); padding:.42rem .7rem; vertical-align:top;}
+  table.tbl tr:nth-child(even) td{background:#f6f9fe;}
+  table.tbl code{background:#eef3fb; padding:.05rem .3rem; border-radius:4px; color:var(--blue);}
+
+  .diagram{background:#fff; border:1px solid var(--line); border-radius:12px; padding:1rem; box-shadow:0 2px 8px rgba(20,40,80,.08);}
+  .arch{display:flex; flex-direction:column; gap:.6rem;}
+  .arch-row{display:flex; justify-content:center; gap:.7rem; flex-wrap:wrap;}
+  .node{background:var(--blue); color:#fff; border-radius:9px; padding:.5rem .8rem; font-size:.85rem; font-weight:600; text-align:center; min-width:8rem;}
+  .node.alt{background:var(--gold); color:var(--ink);}
+  .node.lite{background:#fff; color:var(--blue); border:2px solid var(--blue);}
+  .node.gray{background:#5a6b85;}
+  .node.small{min-width:6.2rem; padding:.4rem .6rem; font-size:.76rem;}
+  .arrow{text-align:center; color:var(--muted); font-weight:700; font-size:.78rem; letter-spacing:.1em;}
+
+  .code{font-family:"Consolas","Menlo",monospace; background:#0f1b2d; color:#cfe3ff; border-radius:10px;
+    padding:1rem 1.2rem; font-size:clamp(.72rem,1.15vw,.9rem); line-height:1.65; white-space:pre; overflow:auto;}
+  .code .c{color:#7fa6cf;}
+  .code .k{color:#ffd97a;}
+
+  .badges{display:flex; gap:.5rem; flex-wrap:wrap;}
+  .badge{background:#fff; border:1px solid var(--blue-2); color:var(--blue); border-radius:999px;
+    padding:.28rem .8rem; font-size:.8rem; font-weight:600;}
+
+  .foot{position:absolute; left:6%; right:6%; bottom:1.3rem; display:flex; justify-content:space-between;
+    align-items:center; font-size:.75rem; color:var(--muted); border-top:1px solid var(--line); padding-top:.55rem;}
+  .t-cover .foot{border-top-color:rgba(255,255,255,.25); color:rgba(255,255,255,.75);}
+
+  #controls{position:fixed; right:1.2rem; bottom:1rem; z-index:50; display:flex; align-items:center; gap:.6rem; background:rgba(255,255,255,.9);
+    border:1px solid var(--line); border-radius:999px; padding:.35rem .7rem; box-shadow:0 2px 8px rgba(20,40,80,.15);}
+  #controls button{background:var(--blue); color:#fff; border:none; width:1.9rem; height:1.9rem; border-radius:50%;
+    font-size:1rem; cursor:pointer; font-weight:700;}
+  #controls button:hover{background:var(--blue-2);}
+  #pos{font-size:.8rem; color:var(--ink); font-weight:600; min-width:3.6rem; text-align:center;}
+
+  @media print{
+    body{overflow:visible;}
+    .deck{height:auto;}
+    .slide{position:relative; inset:auto; display:flex !important; page-break-after:always; width:100vw; height:100vh;}
+    #controls{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1 TITLE -->
+  <section class="slide t-cover active">
+    <div class="cover-inner">
+      <div class="brand">Đồ án tốt nghiệp &nbsp;•&nbsp; Ủy ban nhân dân &nbsp;•&nbsp; D22CQCNPM01-N</div>
+      <div style="display:flex; align-items:center; gap:3rem; flex-wrap:wrap;">
+        <div style="flex:1; min-width:340px;">
+          <h1>Hệ thống <span class="accent">giao việc và chia sẻ tài liệu số</span><br>trong tổ chức</h1>
+          <p class="sub" style="margin-top:1rem;">Quyền truy cập tài liệu gắn với công việc — đúng người, đúng quyền, đúng thời hạn</p>
+        </div>
+        <div class="hero-ill">
+          <div class="glow"></div>
+          <div class="glow g2"></div>
+          <div class="doc">
+            <div class="l b"></div><div class="l"></div><div class="l g"></div><div class="l g"></div>
+          </div>
+          <div class="linkline"></div>
+          <div class="shield"><span class="chk">✓</span></div>
+        </div>
+      </div>
+      <div class="members">
+        <b>Nhóm C17</b><br>
+        N22DCCN068 — Nguyễn Lưu Tấn Sang<br>
+        N22DCCN071 — Vũ Ngọc Sơn<br>
+        N22DCCN088 — Đỗ Xuân Trí
+      </div>
+    </div>
+    <div class="foot"><span>Kiến trúc Microservices • Node.js / NestJS • TypeScript</span><span>Thuyết trình 20 phút</span></div>
+  </section>
+
+  <!-- 2 BÀI TOÁN -->
+  <section class="slide">
+    <div class="kicker">Bối cảnh thực tế</div>
+    <h2>Bài toán tại Ủy ban nhân dân</h2>
+    <p class="lead">Một công việc ở UBND thường đi qua nhiều phòng ban, nhiều cán bộ — kèm theo hồ sơ, văn bản, dự thảo nhạy cảm.</p>
+    <div class="grid cols-3">
+      <div class="card red"><h4>1. Phân tán</h4><p>Công việc rải rác qua email, giấy tờ, không có một kênh thống nhất để giao việc và theo dõi.</p></div>
+      <div class="card red"><h4>2. Khó kiểm soát quyền</h4><p>Không biết ai được xem, ai được tải, ai được chia sẻ tiếp — quyền tồn tại vô thời hạn.</p></div>
+      <div class="card red"><h4>3. Không có dấu vết</h4><p>Không ghi lại ai đã truy cập tài liệu nào, lúc nào — khó đối chiếu, khó điều tra khi có sự cố.</p></div>
+    </div>
+    <p style="margin-top:1.1rem; font-size:1.02rem;"><b>Nhu cầu:</b> giao việc theo dõi được + chia sẻ tài liệu <b>đúng người, đúng quyền, đúng thời hạn</b> + ghi nhận toàn bộ hoạt động.</p>
+  </section>
+
+  <!-- 3 GIẢI PHÁP -->
+  <section class="slide">
+    <div class="kicker">Giải pháp</div>
+    <h2>Hệ thống giao việc & chia sẻ tài liệu an toàn</h2>
+    <div class="grid cols-2">
+      <div class="card gold"><h4>Giao việc theo vòng đời</h4><p>Task có creator, assignee, deadline, trạng thái: CREATED → ASSIGNED → IN_PROGRESS → WAITING_REVIEW → APPROVED. Có task con, comment, nộp kết quả, phê duyệt.</p></div>
+      <div class="card gold"><h4>Quyền gắn với công việc</h4><p>Mỗi quyền tài liệu phải có một task làm căn cứ. Hết việc là hết quyền — không có quyền tồn tại "vô thời hạn".</p></div>
+      <div class="card gold"><h4>Bảo mật nội dung</h4><p>Quét virus, mã hóa AES-256-GCM, chữ ký toàn vẹn, tải xuống qua ticket dùng 1 lần.</p></div>
+      <div class="card gold"><h4>Ghi vết & giám sát</h4><p>Audit log dạng chuỗi hash chống giả mạo; cảnh báo khi có truy cập bất thường.</p></div>
+    </div>
+    <p style="margin-top:1.1rem; font-size:1.02rem; color:var(--blue); font-weight:700;">Access = Identity + Role/Capability + Task + Grant + Time validity</p>
+  </section>
+
+  <!-- 4 CÔNG NGHỆ -->
+  <section class="slide">
+    <div class="kicker">Công nghệ</div>
+    <h2>Vì sao chọn Node.js / NestJS?</h2>
+    <div class="grid cols-2">
+      <div class="card"><h4>Node.js</h4><p>Non-blocking I/O, phù hợp hệ thống API nhiều I/O (network, DB). Cùng ngôn ngữ cho frontend & backend.</p></div>
+      <div class="card"><h4>NestJS</h4><p>Framework TypeScript: Dependency Injection, module hóa, guard/interceptor/pipe — code có cấu trúc, dễ kiểm thử.</p></div>
+      <div class="card"><h4>PostgreSQL + Prisma</h4><p>Dữ liệu nghiệp vụ có quan hệ rõ (task, user, grant); Prisma = schema + truy vấn type-safe.</p></div>
+      <div class="card"><h4>RabbitMQ + Docker</h4><p>Event bất đồng bộ giữa service; Docker Compose đóng gói & triển khai nhất quán.</p></div>
+    </div>
+    <div class="badges" style="margin-top:1rem;">
+      <span class="badge">TypeScript</span><span class="badge">REST + RabbitMQ</span>
+      <span class="badge">Database-per-service</span><span class="badge">CI/CD GitHub Actions</span>
+    </div>
+  </section>
+
+  <!-- 5 KIẾN TRÚC -->
+  <section class="slide">
+    <div class="kicker">Kiến trúc hệ thống</div>
+    <h2>Microservices — một gateway, chín service, database riêng</h2>
+    <div class="diagram">
+      <div class="arch">
+        <div class="arch-row"><div class="node">Web (Next.js)</div><div class="node">Mobile (Flutter)</div></div>
+        <div class="arrow">▼ chỉ gọi API Gateway</div>
+        <div class="arch-row"><div class="node alt" style="min-width:16rem;">API Gateway — JWT • rate limit • routing</div></div>
+        <div class="arrow">▼ HTTP đồng bộ (REST) &nbsp;•&nbsp; RabbitMQ bất đồng bộ (domain events)</div>
+        <div class="arch-row">
+          <div class="node small">Auth &amp; Identity</div><div class="node small">User &amp; Role</div>
+          <div class="node small">Task Mgmt</div><div class="node small">Document Mgmt</div>
+          <div class="node small">Document Security</div>
+        </div>
+        <div class="arch-row">
+          <div class="node small">Permission</div><div class="node small">Audit Log</div>
+          <div class="node small">Notification</div><div class="node small">Security Monitoring</div>
+        </div>
+        <div class="arch-row">
+          <div class="node gray small">PostgreSQL ×9</div><div class="node gray small">Redis</div>
+          <div class="node gray small">MinIO (ciphertext)</div><div class="node gray small">ClamAV</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 GATEWAY -->
+  <section class="slide">
+    <div class="kicker">Điểm vào duy nhất</div>
+    <h2>API Gateway</h2>
+    <div class="grid cols-2">
+      <div class="card"><h4>Xác thực JWT</h4><p>Kiểm tra chữ ký & thời hạn token trước khi request đi vào service.</p></div>
+      <div class="card"><h4>Giới hạn tốc độ</h4><p>Rate limiting chặn spam / brute-force.</p></div>
+      <div class="card"><h4>Định tuyến</h4><p>Chuyển request tới đúng service theo đường dẫn.</p></div>
+      <div class="card green"><h4>Nguyên tắc</h4><p>Client <b>không bao giờ</b> gọi trực tiếp port service (3001–3009), không đọc database, không nhận secret storage.</p></div>
+    </div>
+    <div class="code" style="margin-top:1rem;"><span class="c"># Client → Gateway → Service</span>
+  POST /auth/login              → authentication-identity-service
+  POST /tasks                   → task-management-service
+  GET  /documents/:id/download  → document-management-service (ticket)
+  GET  /internal/*              → chỉ gọi nội bộ giữa các service</div>
+  </section>
+
+  <!-- 7 CÁC SERVICE -->
+  <section class="slide">
+    <div class="kicker">Chín service nghiệp vụ</div>
+    <h2>Mỗi service một trách nhiệm, một database</h2>
+    <table class="tbl">
+      <tr><th>Service</th><th>Trách nhiệm chính</th><th>DB</th></tr>
+      <tr><td><code>auth</code></td><td>Đăng ký, đăng nhập, refresh token, session</td><td>auth_db</td></tr>
+      <tr><td><code>user-role</code></td><td>Người dùng, vai trò, capability, khóa tài khoản</td><td>user_role_db</td></tr>
+      <tr><td><code>task</code></td><td>Vòng đời task, comment, kết quả, phê duyệt</td><td>task_db</td></tr>
+      <tr><td><code>document</code></td><td>Metadata, phiên bản, download ticket, lưu trữ</td><td>document_db</td></tr>
+      <tr><td><code>document-security</code></td><td>Quét virus, mã hóa, chữ ký, quản lý KEK</td><td>document_security_db</td></tr>
+      <tr><td><code>permission</code></td><td>Cấp quyền, ủy quyền, kiểm tra quyền fail-closed</td><td>permission_db</td></tr>
+      <tr><td><code>audit-log</code></td><td>Nhật ký append-only, chuỗi hash chống giả mạo</td><td>audit_db</td></tr>
+      <tr><td><code>notification</code></td><td>Thông báo trong ứng dụng, tùy chọn nhận</td><td>notification_db</td></tr>
+      <tr><td><code>security-monitoring</code></td><td>Sự kiện bảo mật, rule, ngưỡng, cảnh báo</td><td>security_monitoring_db</td></tr>
+    </table>
+  </section>
+
+  <!-- 8 CHU KỲ CÔNG VIỆC -->
+  <section class="slide">
+    <div class="kicker">Luồng nghiệp vụ</div>
+    <h2>Một chu kỳ công việc hoàn chỉnh</h2>
+    <div class="flowh">
+      <div class="hstep"><span class="n">1</span><div class="t">Lãnh đạo tạo task</div><div class="d">giao chuyên viên + deadline</div></div>
+      <div class="hlink"></div>
+      <div class="hstep"><span class="n">2</span><div class="t">Upload tài liệu</div><div class="d">gắn vào task</div></div>
+      <div class="hlink"></div>
+      <div class="hstep"><span class="n">3</span><div class="t">Cấp quyền</div><div class="d">PREVIEW, DOWNLOAD có thời hạn</div></div>
+      <div class="hlink"></div>
+      <div class="hstep gold"><span class="n">4</span><div class="t">Chuyên viên xử lý</div><div class="d">chỉ thấy đúng task/tài liệu được phép</div></div>
+    </div>
+    <div class="flowv" style="margin-top:.2rem;">
+      <div class="fconn"></div>
+    </div>
+    <div class="flowh">
+      <div class="hstep gold"><span class="n">5</span><div class="t">Nộp kết quả</div><div class="d">task → chờ review</div></div>
+      <div class="hlink"></div>
+      <div class="hstep"><span class="n">6</span><div class="t">Review</div><div class="d">lãnh đạo phê duyệt</div></div>
+      <div class="hlink"></div>
+      <div class="hstep"><span class="n">7</span><div class="t">APPROVED</div><div class="d">việc hoàn thành</div></div>
+      <div class="hlink"></div>
+      <div class="hstep green"><span class="n">8</span><div class="t">Quyền hết hạn</div><div class="d">theo deadline — hết việc là hết quyền</div></div>
+    </div>
+    <p class="caption">Vòng lặp: nếu kết quả chưa đạt, lãnh đạo trả lại → quay về bước xử lý (task quay về IN_PROGRESS).</p>
+  </section>
+
+  <!-- 9 GRANT THEO TASK -->
+  <section class="slide">
+    <div class="kicker">Mô hình phân quyền</div>
+    <h2>Quyền tài liệu được sinh ra từ công việc</h2>
+    <div class="grid cols-2">
+      <div class="card gold"><h4>Task-derived grant</h4><p>Grant bắt buộc có <code>source_task_id</code>. Không có task làm căn cứ → không có quyền.</p></div>
+      <div class="card gold"><h4>Thời hạn hiệu lực</h4><p>Effective expiry = <b>min</b>(grant, deadline task, grant cha). Quyền tự tắt khi việc kết thúc.</p></div>
+      <div class="card gold"><h4>Ủy quyền (delegation)</h4><p>Grant con là <b>tập con</b> quyền của grant cha và hết hạn <b>không muộn hơn</b> grant cha.</p></div>
+      <div class="card gold"><h4>Thu hồi theo tầng</h4><p>Thu hồi grant cha → thu hồi luôn grant con; thu hồi theo task được gỡ.</p></div>
+    </div>
+    <div class="code" style="margin-top:1rem;"><span class="k">Grant</span> {
+  <span class="k">actor</span>: chuyên viên, <span class="k">resource</span>: doc/123,
+  <span class="k">source_task_id</span>: task/45,          <span class="c"># căn cứ là công việc</span>
+  <span class="k">actions</span>: [PREVIEW, DOWNLOAD],
+  <span class="k">expires_at</span>: deadline(task/45)
+}</div>
+  </section>
+
+  <!-- 10 UPLOAD -->
+  <section class="slide">
+    <div class="kicker">Bảo mật nội dung</div>
+    <h2>Luồng upload: quét → mã hóa → lưu trữ</h2>
+    <div class="flowv">
+      <div class="fstep"><span class="t">1 · Client upload DOCX/PDF</span><div class="d">qua API Gateway → Document Security Service</div></div>
+      <div class="fconn"></div>
+      <div class="fstep"><span class="t">2 · Ghi file vào vùng tạm</span><div class="d">plaintext chỉ tồn tại tạm thời</div></div>
+      <div class="fconn"></div>
+      <div class="fstep"><span class="t">3 · ClamAV scan (TCP :3310 — INSTREAM)</span></div>
+      <div class="jsplit">
+        <div class="jcol">
+          <div class="jlbl no">FOUND</div>
+          <div class="fconn"></div>
+          <div class="fstep red"><span class="t">Từ chối upload</span><div class="d">dọn file tạm — không lưu gì</div></div>
+        </div>
+        <div class="jcol">
+          <div class="jlbl yes">OK</div>
+          <div class="fconn"></div>
+          <div class="fstep green"><span class="t">4 · Mã hóa AES-256-GCM</span><div class="d">sinh DEK · KEK bảo vệ DEK</div></div>
+        </div>
+      </div>
+      <div class="fconn"></div>
+      <div class="frow2">
+        <div class="fstep"><span class="t">MinIO — ciphertext</span><div class="d">object storage S3</div></div>
+        <div class="fstep"><span class="t">PostgreSQL — metadata</span><div class="d">không lưu bytes file</div></div>
+      </div>
+      <div class="fconn"></div>
+      <div class="fstep"><span class="t">5 · Dọn plaintext / ciphertext tạm</span></div>
+    </div>
+  </section>
+
+  <!-- 11 DOWNLOAD -->
+  <section class="slide">
+    <div class="kicker">Bảo mật nội dung</div>
+    <h2>Luồng tải xuống: ticket + re-check quyền</h2>
+    <div class="flowv">
+      <div class="fstep"><span class="t">1 · Yêu cầu tải tài liệu</span></div>
+      <div class="fconn"></div>
+      <div class="fstep"><span class="t">2 · Kiểm tra lại quyền</span><div class="d">Permission Service — grant còn hiệu lực tại thời điểm này</div></div>
+      <div class="fconn"></div>
+      <div class="fstep"><span class="t">3 · Cấp download ticket</span><div class="d">dùng 1 lần · có thời hạn · gắn actor + document + version</div></div>
+      <div class="fconn"></div>
+      <div class="fstep"><span class="t">4 · Lấy ciphertext từ MinIO</span><div class="d">browser không nhận credential/object key</div></div>
+      <div class="fconn"></div>
+      <div class="fstep green"><span class="t">5 · Xác minh & giải mã</span><div class="d">HMAC integrity → AES-256-GCM (unwrap DEK qua KEK) → SHA-256 checksum</div></div>
+      <div class="fconn"></div>
+      <div class="fstep"><span class="t">6 · Trả file plaintext</span><div class="d">chỉ cho người dùng được phép</div></div>
+    </div>
+  </section>
+
+  <!-- 12 XÁC THỰC -->
+  <section class="slide">
+    <div class="kicker">Bảo mật — Xác thực</div>
+    <h2>JWT + Refresh Token Rotation</h2>
+    <div class="grid cols-2">
+      <div class="card"><h4>Đăng nhập</h4><p>Thành công → cấp <b>JWT</b> (user id, role, exp) + refresh token + session lưu Redis.</p></div>
+      <div class="card"><h4>Gateway kiểm tra</h4><p>Xác minh chữ ký & hạn dùng <b>trước khi</b> route tới service.</p></div>
+      <div class="card"><h4>Refresh rotation</h4><p>Mỗi lần refresh cấp token mới, token cũ vô hiệu — giảm rủi ro token bị đánh cắp.</p></div>
+      <div class="card"><h4>Đăng xuất / thu hồi</h4><p>Thu hồi refresh token, xóa session; cảnh báo bảo mật có thể thu hồi phiên.</p></div>
+    </div>
+    <p class="lead" style="margin-top:1rem;">Token có thời hạn → nếu bị lộ, thời gian sử dụng bị giới hạn. JWT được <b>ký</b>, không phải mã hóa — không nhét dữ liệu nhạy cảm vào payload.</p>
+  </section>
+
+  <!-- 13 PHÂN QUYỀN -->
+  <section class="slide">
+    <div class="kicker">Bảo mật — Phân quyền</div>
+    <h2>RBAC + Capability + Least Privilege</h2>
+    <div class="grid cols-2">
+      <div class="card"><h4>RBAC</h4><p>Hai vai trò hệ thống: <b>ADMIN</b> (quản trị hệ thống) và <b>EMPLOYEE</b> (thực hiện công việc).</p></div>
+      <div class="card"><h4>Capability</h4><p>Quyền chi tiết hơn role, ví dụ <code>ARCHIVE_RECEIVE</code> (người lưu trữ).</p></div>
+      <div class="card red"><h4>ADMIN không đụng nội dung</h4><p>Quản trị tài khoản, role, capability, cảnh báo — <b>không</b> được xem/chia sẻ nội dung tài liệu, không được vào task.</p></div>
+      <div class="card green"><h4>Least privilege</h4><p>Chỉ cấp quyền tối thiểu cần thiết. Cần xem → chỉ PREVIEW, không cho DOWNLOAD/SHARE.</p></div>
+    </div>
+    <div class="badges" style="margin-top:1rem;">
+      <span class="badge">Default deny</span><span class="badge">Fail closed</span>
+      <span class="badge">ADMIN ≠ nội dung</span><span class="badge">Comment là bí mật</span>
+    </div>
+  </section>
+
+  <!-- 14 FAIL CLOSED -->
+  <section class="slide">
+    <div class="kicker">Bảo mật — Khả dụng</div>
+    <h2>Fail-closed: an toàn hơn là cho phép nhầm</h2>
+    <div class="grid cols-2">
+      <div class="card green"><h4>Mặc định từ chối</h4><p>Mọi check quyền trả về <b>denied</b> nếu không có grant hợp lệ — không có ngoại lệ.</p></div>
+      <div class="card green"><h4>Permission service lỗi → deny</h4><p>Timeout / lỗi vẫn trả <b>denied</b>, không bao giờ tự động allow. Với tài liệu mật, từ chối nhầm an toàn hơn cho phép nhầm.</p></div>
+      <div class="card gold"><h4>Kiểm tra lại tại thời điểm dùng</h4><p>Thời hạn hiệu lực được kiểm tra <b>khi request</b>, không tin vào trạng thái cũ.</p></div>
+      <div class="card gold"><h4>Comment không lọt audit</h4><p>Nội dung comment/đoạn trích tài liệu <b>không bao giờ</b> được ghi vào nhật ký.</p></div>
+    </div>
+    <p style="margin-top:1.1rem; text-align:center; font-weight:800; color:var(--red); font-size:1.15rem;">Không chứng minh được quyền → DENY</p>
+  </section>
+
+  <!-- 15 MÃ HOÁ -->
+  <section class="slide">
+    <div class="kicker">Bảo mật — Nội dung</div>
+    <h2>Mã hóa AES-256-GCM & chữ ký toàn vẹn</h2>
+    <div class="grid cols-2">
+      <div class="card"><h4>DEK / KEK</h4><p>Mỗi phiên bản file sinh <b>DEK</b> riêng; <b>KEK versioned</b> bảo vệ DEK — hỗ trợ đổi khóa trong tương lai.</p></div>
+      <div class="card"><h4>Integrity</h4><p>HMAC signature + IV + authentication tag (GCM) + SHA-256 checksum khi tải về.</p></div>
+      <div class="card gold"><h4>Mã hóa ≠ chữ ký</h4><p>Mã hóa → không có khóa thì không đọc được. Chữ ký → kiểm tra nguồn gốc & tính toàn vẹn.</p></div>
+      <div class="card gold"><h4>Metadata, không phải nội dung</h4><p>PostgreSQL chỉ lưu metadata; client không bao giờ nhận secret storage/object key.</p></div>
+    </div>
+    <table class="tbl" style="margin-top:1rem;">
+      <tr><th>Đối tượng được bảo vệ</th><th>Cơ chế</th></tr>
+      <tr><td>Bí mật nội dung</td><td><code>AES-256-GCM</code> — mã hóa file trước khi lưu MinIO</td></tr>
+      <tr><td>Toàn vẹn</td><td><code>HMAC-SHA256</code> metadata + <code>SHA-256</code> checksum nội dung</td></tr>
+    </table>
+  </section>
+
+  <!-- 16 AUDIT -->
+  <section class="slide">
+    <div class="kicker">Ghi nhật ký</div>
+    <h2>Audit Log — chuỗi hash chống giả mạo</h2>
+    <div class="grid cols-2">
+      <div class="card"><h4>Append-only</h4><p>Chỉ ghi, không sửa/xóa tùy ý; mọi sự kiện quan trọng được lưu.</p></div>
+      <div class="card"><h4>Hash-chain</h4><p><code>current_hash = SHA-256(canonical + previous_hash)</code> — sửa 1 bản ghi sẽ phá vỡ cả chuỗi.</p></div>
+      <div class="card"><h4>Single writer</h4><p>Một service duy nhất ghi, prefetch=1 + lock trên chain-head — chống fork chuỗi khi redelivery.</p></div>
+      <div class="card"><h4>Verify</h4><p>Duyệt tuyến tính từ bản ghi gốc → phát hiện sai lệch.</p></div>
+    </div>
+    <div class="code" style="margin-top:1rem;"><span class="k">AuditEvent</span> { id, event_type, actor_id, resource_id,
+  payload, <span class="k">prev_hash</span>, <span class="k">current_hash</span>, created_at }
+<span class="c"># task.created → DOCUMENT_GRANT_CREATED → DOCUMENT_DOWNLOAD_REDEEMED
+# TASK_DOCUMENT_DETACH_DENIED → security.alert.created ...</span></div>
+  </section>
+
+  <!-- 17 MONITORING -->
+  <section class="slide">
+    <div class="kicker">Giám sát an toàn</div>
+    <h2>Security Monitoring — cảnh báo theo ngưỡng</h2>
+    <div class="flowh">
+      <div class="hstep"><span class="n">1</span><div class="t">Sự kiện bảo mật</div><div class="d">đăng nhập thất bại · truy cập bị từ chối</div></div>
+      <div class="hlink"></div>
+      <div class="hstep"><span class="n">2</span><div class="t">Đếm theo rule</div><div class="d">(rule, actor, cửa sổ thời gian)</div></div>
+      <div class="hlink"></div>
+      <div class="hstep"><span class="n">3</span><div class="t">So ngưỡng</div><div class="d">vd 3 lần / 15 phút</div></div>
+      <div class="hlink"></div>
+      <div class="hstep green"><span class="n">4</span><div class="t">Cảnh báo</div><div class="d">ALERT / BLOCK — có thể thu hồi session</div></div>
+    </div>
+    <div class="code" style="margin-top:1.2rem;"><span class="c"># Ví dụ cảnh báo đã ghi nhận thực tế trên hệ thống</span>
+  <span class="k">Repeated denied content access threshold reached</span>
+  actor: tansang06092004@gmail.com   action: DISPOSE
+  reason: MISSING_CAPABILITY         count: 3 / threshold: 3
+  window: 13:15:00 — 13:30:00        status: OPEN</div>
+  </section>
+
+  <!-- 18 DEMO -->
+  <section class="slide">
+    <div class="kicker">Trình diễn</div>
+    <h2>Demo luồng thực tế (tại UBND)</h2>
+    <div class="flowh">
+      <div class="hstep"><span class="n">1</span><div class="t">Đăng nhập lãnh đạo</div></div>
+      <div class="hlink"></div>
+      <div class="hstep"><span class="n">2</span><div class="t">Tạo task + giao việc</div><div class="d">"Xử lý hồ sơ dự án chuyển đổi số"</div></div>
+      <div class="hlink"></div>
+      <div class="hstep"><span class="n">3</span><div class="t">Upload + gắn tài liệu</div></div>
+      <div class="hlink"></div>
+      <div class="hstep"><span class="n">4</span><div class="t">Cấp quyền</div><div class="d">PREVIEW, DOWNLOAD</div></div>
+    </div>
+    <div class="flowv" style="margin-top:.2rem;"><div class="fconn"></div></div>
+    <div class="flowh">
+      <div class="hstep gold"><span class="n">5</span><div class="t">Đăng nhập chuyên viên</div><div class="d">chỉ thấy task/tài liệu được phép</div></div>
+      <div class="hlink"></div>
+      <div class="hstep gold"><span class="n">6</span><div class="t">Thao tác bị từ chối</div><div class="d">server trả denied</div></div>
+      <div class="hlink"></div>
+      <div class="hstep gold"><span class="n">7</span><div class="t">Xử lý + nộp kết quả</div></div>
+      <div class="hlink"></div>
+      <div class="hstep"><span class="n">8</span><div class="t">Review → APPROVED</div></div>
+    </div>
+    <div class="flowv" style="margin-top:.2rem;"><div class="fconn"></div></div>
+    <div class="flowh">
+      <div class="hstep green"><span class="n">9</span><div class="t">Admin</div><div class="d">xem audit log + cảnh báo bảo mật</div></div>
+    </div>
+  </section>
+
+  <!-- 19 KẾT LUẬN -->
+  <section class="slide">
+    <div class="kicker">Kết luận</div>
+    <h2>Giá trị & hướng phát triển</h2>
+    <div class="grid cols-2">
+      <div class="card green"><h4>Điểm chính</h4><p>Kiểm soát <b>vòng đời truy cập</b>: ai được truy cập, được làm gì, trong bao lâu, và hoạt động đó có được ghi nhận hay không.</p></div>
+      <div class="card"><h4>Đã xây dựng</h4><p>10 service backend, API Gateway, database-per-service, permission & audit flow, bảo mật file, các màn hình Web chính.</p></div>
+      <div class="card"><h4>Đang tiếp tục xác minh</h4><p>Runtime end-to-end trên server: pipeline upload, object storage, malware scan, một số luồng event bất đồng bộ.</p></div>
+      <div class="card"><h4>Hướng phát triển</h4><p>Hoàn thiện E2E & mobile, mở rộng storage (S3/R2), giám sát tập trung, tích hợp chữ ký số cơ quan.</p></div>
+    </div>
+  </section>
+
+  <!-- 20 CẢM ƠN -->
+  <section class="slide t-cover">
+    <div class="cover-inner" style="justify-content:center; gap:1.5rem; text-align:center; align-items:center;">
+      <h1 style="font-size:clamp(2rem,5vw,3.6rem);">Cảm ơn thầy <span class="accent">đã lắng nghe</span></h1>
+      <p class="sub">Nhóm C17 sẵn sàng nhận câu hỏi</p>
+      <div class="members" style="text-align:left;">
+        Sang • Sơn • Trí — D22CQCNPM01-N<br>
+        <b>Hệ thống giao việc và chia sẻ tài liệu số trong tổ chức</b>
+      </div>
+    </div>
+    <div class="foot"><span>Q&A</span><span>Nhóm C17</span></div>
+  </section>
+
+</div>
+
+<div id="controls">
+  <button id="prev" title="Trước">‹</button>
+  <span id="pos">1 / 20</span>
+  <button id="next" title="Sau">›</button>
+</div>
+
+<script>
+  (function(){
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+    var posEl = document.getElementById('pos');
+    var cur = 0;
+    function show(i, fromHash){
+      cur = Math.max(0, Math.min(slides.length-1, i));
+      slides.forEach(function(s,idx){ s.classList.toggle('active', idx===cur); });
+      posEl.textContent = (cur+1) + ' / ' + slides.length;
+      if(!fromHash){ try{ history.replaceState(null,'','#'+(cur+1)); }catch(e){} }
+    }
+    function gotoHash(){
+      var m = /^#(\d+)$/.exec(location.hash);
+      if(m){ show(parseInt(m[1],10)-1, true); }
+    }
+    window.addEventListener('hashchange', gotoHash);
+    document.getElementById('next').addEventListener('click', function(){ show(cur+1); });
+    document.getElementById('prev').addEventListener('click', function(){ show(cur-1); });
+    document.addEventListener('keydown', function(e){
+      if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); show(cur+1); }
+      if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); show(cur-1); }
+      if(e.key==='Home'){ show(0); }
+      if(e.key==='End'){ show(slides.length-1); }
+    });
+show(0);
+    gotoHash();
+  })();
+</script>
+</body>
+</html>
