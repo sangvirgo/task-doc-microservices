@@ -240,26 +240,54 @@
 
   <!-- 5 KIẾN TRÚC -->
   <section class="slide">
+    <style>
+      .a5{display:flex; flex-direction:column; gap:.3rem;}
+      .a5-row{display:flex; justify-content:center; gap:.55rem; flex-wrap:wrap;}
+      .a5-conn{text-align:center; font-size:.74rem; font-weight:700; letter-spacing:.04em; line-height:1.25;}
+      .a5-conn .stem{width:2px; height:13px; background:var(--blue-2); margin:0 auto 1px; position:relative;}
+      .a5-conn .stem::after{content:""; position:absolute; left:50%; bottom:-1px; transform:translateX(-50%);
+        border:5px solid transparent; border-top:6px solid var(--blue-2);}
+      .a5-split{display:flex; justify-content:center; gap:4rem;}
+      .a5-split .a5-conn{max-width:16rem;}
+      .a5-mq .stem, .a5-mq .stem::after{background:var(--gold); border:none;}
+      .a5-mq .stem::after{border-top:6px solid var(--gold); background:transparent;}
+      .a5-mq{color:#8a6d1a;}
+      .a5-note{display:flex; justify-content:center; gap:.7rem; flex-wrap:wrap;}
+      .a5-chip{font-size:.72rem; color:#33415c; background:#fff; border:1px dashed var(--blue-2);
+        border-radius:999px; padding:.18rem .65rem;}
+      .a5-chip b{color:var(--blue);}
+      .a5-chip.mq{border-color:var(--gold);} .a5-chip.mq b{color:#8a6d1a;}
+    </style>
     <div class="kicker">Kiến trúc hệ thống</div>
     <h2>Microservices — một gateway, chín service, database riêng</h2>
-    <div class="diagram">
-      <div class="arch">
-        <div class="arch-row"><div class="node">Web (Next.js)</div><div class="node">Mobile (Flutter)</div></div>
-        <div class="arrow">▼ chỉ gọi API Gateway</div>
-        <div class="arch-row"><div class="node alt" style="min-width:16rem;">API Gateway — JWT • rate limit • routing</div></div>
-        <div class="arrow">▼ HTTP đồng bộ (REST) &nbsp;•&nbsp; RabbitMQ bất đồng bộ (domain events)</div>
-        <div class="arch-row">
-          <div class="node small">Auth &amp; Identity</div><div class="node small">User &amp; Role</div>
-          <div class="node small">Task Mgmt</div><div class="node small">Document Mgmt</div>
-          <div class="node small">Document Security</div>
+    <div class="diagram" style="padding:.9rem;">
+      <div class="a5">
+        <div class="a5-row"><div class="node lite">Web (Next.js)</div><div class="node lite">Mobile (Flutter)</div></div>
+        <div class="a5-conn"><div class="stem"></div>HTTPS · REST — chỉ gọi API Gateway :3000<br><span style="font-weight:400;">không bao giờ gọi trực tiếp port service (3001–3009)</span></div>
+        <div class="a5-row"><div class="node alt" style="min-width:17rem;">API Gateway — JWT • rate limit • routing</div></div>
+        <div class="a5-split">
+          <div class="a5-conn"><div class="stem" style="height:15px;"></div>HTTP đồng bộ (REST)<br><span style="font-weight:400;">proxy + gọi nội bộ /internal/* · có timeout · fail-closed</span></div>
+          <div class="a5-conn a5-mq"><div class="stem" style="height:15px;"></div>RabbitMQ bất đồng bộ<br><span style="font-weight:400;">domain events · exchange c17.domain · retry + DLQ</span></div>
         </div>
-        <div class="arch-row">
-          <div class="node small">Permission</div><div class="node small">Audit Log</div>
-          <div class="node small">Notification</div><div class="node small">Security Monitoring</div>
+        <div class="a5-row">
+          <div class="node small">Auth &amp; Identity :3001</div><div class="node small">User &amp; Role :3002</div>
+          <div class="node small">Task Mgmt :3003</div><div class="node small">Document Mgmt :3004</div>
+          <div class="node small">Document Security :3005</div>
         </div>
-        <div class="arch-row">
-          <div class="node gray small">PostgreSQL ×9</div><div class="node gray small">Redis</div>
-          <div class="node gray small">MinIO (ciphertext)</div><div class="node gray small">ClamAV</div>
+        <div class="a5-row">
+          <div class="node small">Permission :3006</div><div class="node small">Audit Log :3007</div>
+          <div class="node small">Notification :3008</div><div class="node small">Security Monitoring :3009</div>
+        </div>
+        <div class="a5-note">
+          <span class="a5-chip"><b>task → permission:</b> check quyền (deny nếu lỗi)</span>
+          <span class="a5-chip"><b>document → security:</b> quét + mã hóa + lưu MinIO</span>
+          <span class="a5-chip mq"><b>events → notification, permission</b> consume</span>
+          <span class="a5-chip mq"><b>mọi service</b> publish sự kiện audit</span>
+        </div>
+        <div class="a5-conn"><div class="stem" style="border-top-color:var(--gray);"></div>Mỗi service một database riêng — không service nào đọc DB của service khác</div>
+        <div class="a5-row">
+          <div class="node gray small">PostgreSQL ×9</div><div class="node gray small">Redis — session/cache</div>
+          <div class="node gray small">MinIO — ciphertext</div><div class="node gray small">ClamAV — quét virus</div>
         </div>
       </div>
     </div>
@@ -410,19 +438,27 @@
     <p class="lead" style="margin-top:1rem;">Token có thời hạn → nếu bị lộ, thời gian sử dụng bị giới hạn. JWT được <b>ký</b>, không phải mã hóa — không nhét dữ liệu nhạy cảm vào payload.</p>
   </section>
 
-  <!-- 13 PHÂN QUYỀN -->
+  <!-- 13 CHỊU LỖI KHI GỬI MESSAGE -->
   <section class="slide">
-    <div class="kicker">Bảo mật — Phân quyền</div>
-    <h2>RBAC + Capability + Least Privilege</h2>
+    <div class="kicker">Khả dụng — Giao tiếp giữa các service</div>
+    <h2>Chịu lỗi khi gửi message thất bại</h2>
     <div class="grid cols-2">
-      <div class="card"><h4>RBAC</h4><p>Hai vai trò hệ thống: <b>ADMIN</b> (quản trị hệ thống) và <b>EMPLOYEE</b> (thực hiện công việc).</p></div>
-      <div class="card"><h4>Capability</h4><p>Quyền chi tiết hơn role, ví dụ <code>ARCHIVE_RECEIVE</code> (người lưu trữ).</p></div>
-      <div class="card red"><h4>ADMIN không đụng nội dung</h4><p>Quản trị tài khoản, role, capability, cảnh báo — <b>không</b> được xem/chia sẻ nội dung tài liệu, không được vào task.</p></div>
-      <div class="card green"><h4>Least privilege</h4><p>Chỉ cấp quyền tối thiểu cần thiết. Cần xem → chỉ PREVIEW, không cho DOWNLOAD/SHARE.</p></div>
+      <div class="card"><h4>HTTP đồng bộ — có timeout</h4><p>Mọi call nội bộ có timeout <b>2 giây</b> (AbortController). Service chết → call không treo vô hạn.</p></div>
+      <div class="card green"><h4>Check quyền — fail closed</h4><p>Permission service lỗi / timeout → trả về <b>DENY</b>, không bao giờ tự allow.</p></div>
+      <div class="card gold"><h4>Audit log — best effort</h4><p>Ghi nhật ký thất bại chỉ tạo cảnh báo log, <b>không làm hỏng nghiệp vụ</b> chính đang chạy.</p></div>
+      <div class="card"><h4>RabbitMQ — không mất message</h4><p><b>Publisher confirm</b>: chỉ tính gửi xong khi broker nhận. Event quan trọng ghi qua <b>Outbox</b> cùng transaction với dữ liệu — RabbitMQ chết cũng không mất.</p></div>
+    </div>
+    <div class="flowv" style="margin-top:.9rem;">
+      <div class="fstep"><span class="t">Consumer xử lý message thất bại</span></div>
+      <div class="fconn"></div>
+      <div class="fstep"><span class="t">Tự retry tối đa 3 lần</span><div class="d">cách nhau 1 giây, qua retry queue</div></div>
+      <div class="fconn"></div>
+      <div class="fstep red"><span class="t">Vẫn lỗi → Dead Letter Queue</span><div class="d">message không mất — lưu riêng kèm lý do lỗi để điều tra, xử lý tay</div></div>
     </div>
     <div class="badges" style="margin-top:1rem;">
-      <span class="badge">Default deny</span><span class="badge">Fail closed</span>
-      <span class="badge">ADMIN ≠ nội dung</span><span class="badge">Comment là bí mật</span>
+      <span class="badge">Fail closed</span><span class="badge">Timeout 2s</span>
+      <span class="badge">Publisher confirm</span><span class="badge">Outbox pattern</span>
+      <span class="badge">Retry ×3</span><span class="badge">Dead-letter queue</span>
     </div>
   </section>
 
