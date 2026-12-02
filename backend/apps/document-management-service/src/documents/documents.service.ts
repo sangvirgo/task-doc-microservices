@@ -543,7 +543,7 @@ export class DocumentsService {
     }
     if (data.page > session.page_count) {
       throw new NotFoundException('Preview page not found');
-    }
+  }
 
     const updated = await this.prisma.previewSession.updateMany({
       where: {
