@@ -1,0 +1,5018 @@
+{
+  "info": {
+    "name": "C17 Task & Document Platform — Full API Collection",
+    "description": "Complete Postman collection for the C17 Task & Document Platform.\n\nBASE URL: http://localhost:3000 (API Gateway)\nAll external requests go through the Gateway with /api/ prefix.\n\nAuthentication:\n- Login as employee: employee@c17.local / Employee123!\n- Login as admin: admin@c17.local / Admin123!\n- All authenticated endpoints require Bearer token from login response.\n\nDynamic Data:\n- Timestamps use {{currentTimestamp}} variable (auto-generated).\n- UUIDs use pre-request scripts to generate unique IDs.\n- Save tokens/IDs via Tests scripts for chaining requests.\n\nRecommended document test flow:\n1. Authentication — run 1.1, 1.3, and 1.3.1.\n2. Task Management — run 3.1 → 3.4 → 3.4.1 → 3.4.2 → 3.5 → 3.6 → 3.6.1 → 3.6.2 → 3.7.\n3. Document Management — run the 4.x folders in order. Use 4.3.10 and 4.3.11 to inspect/update one task-document grant; 4.3.12 is an alternative revoke-one flow and should be skipped before secure download.\n4. Audit Log, Records & Transfer, Retention & Disposal, Notifications, Security Monitoring, and Health are sections 5–10.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "authUrl",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "permUrl",
+      "value": "http://localhost:3006"
+    },
+    {
+      "key": "auditUrl",
+      "value": "http://localhost:3007"
+    },
+    {
+      "key": "notifUrl",
+      "value": "http://localhost:3008"
+    },
+    {
+      "key": "monitorUrl",
+      "value": "http://localhost:3009"
+    },
+    {
+      "key": "empToken",
+      "value": "",
+      "description": "Backward-compatible alias for creatorToken"
+    },
+    {
+      "key": "empRefreshToken",
+      "value": "",
+      "description": "Backward-compatible alias for creatorRefreshToken"
+    },
+    {
+      "key": "creatorToken",
+      "value": "",
+      "description": "Task creator EMPLOYEE access token (saved by 1.1)"
+    },
+    {
+      "key": "creatorRefreshToken",
+      "value": "",
+      "description": "Task creator EMPLOYEE refresh token (saved by 1.1)"
+    },
+    {
+      "key": "assigneeToken",
+      "value": "",
+      "description": "Task assignee EMPLOYEE access token (saved by 1.3.1 / 1.4.1)"
+    },
+    {
+      "key": "assigneeRefreshToken",
+      "value": "",
+      "description": "Task assignee EMPLOYEE refresh token"
+    },
+    {
+      "key": "assigneeEmail",
+      "value": "",
+      "description": "Dynamic task assignee email (saved by 1.3)"
+    },
+    {
+      "key": "assigneePassword",
+      "value": "TestPass123!",
+      "description": "Dynamic task assignee password"
+    },
+    {
+      "key": "assigneeId",
+      "value": "",
+      "description": "Dynamic task assignee user ID (saved by 1.3)"
+    },
+    {
+      "key": "assignedAssigneeId",
+      "value": "",
+      "description": "Assignee ID returned by 3.4 task assignment"
+    },
+    {
+      "key": "registeredEmail",
+      "value": "",
+      "description": "Email returned by 1.3 Register New User"
+    },
+    {
+      "key": "registeredPassword",
+      "value": "",
+      "description": "Password used by 1.3 Register New User"
+    },
+    {
+      "key": "registeredUserId",
+      "value": "",
+      "description": "User ID returned by 1.3 Register New User"
+    },
+    {
+      "key": "archivistEmail",
+      "value": "",
+      "description": "Dynamic archivist EMPLOYEE email (saved by 1.3.2)"
+    },
+    {
+      "key": "archivistPassword",
+      "value": "TestPass123!",
+      "description": "Dynamic archivist EMPLOYEE password"
+    },
+    {
+      "key": "archivistId",
+      "value": "",
+      "description": "Dynamic archivist user ID (saved by 1.3.2)"
+    },
+    {
+      "key": "archivistRefreshToken",
+      "value": "",
+      "description": "Archivist EMPLOYEE refresh token"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "description": "Admin access token (set after login)"
+    },
+    {
+      "key": "adminRefreshToken",
+      "value": "",
+      "description": "Admin refresh token (saved by 1.2)"
+    },
+    {
+      "key": "archivistToken",
+      "value": "",
+      "description": "Second EMPLOYEE token with ARCHIVE_RECEIVE capability (required for package reception)"
+    },
+    {
+      "key": "empId",
+      "value": "00000000-0000-4000-a000-000000000002",
+      "description": "Seeded employee user ID"
+    },
+    {
+      "key": "adminId",
+      "value": "00000000-0000-4000-a000-000000000001",
+      "description": "Seeded admin user ID"
+    },
+    {
+      "key": "currentTimestamp",
+      "value": "",
+      "description": "Auto-generated ISO timestamp"
+    },
+    {
+      "key": "randomId",
+      "value": "",
+      "description": "Auto-generated random short ID"
+    },
+    {
+      "key": "submissionId",
+      "value": "",
+      "description": "Task submission ID (set after submitting a task for review)"
+    },
+    {
+      "key": "docVersion",
+      "value": "1",
+      "description": "Document version (set after document upload)"
+    },
+    {
+      "key": "documentVersionId",
+      "value": "",
+      "description": "Document version database ID (set after document upload)"
+    },
+    {
+      "key": "taskId",
+      "value": "",
+      "description": "Task ID (saved by 3.1)"
+    },
+    {
+      "key": "taskDeadline",
+      "value": "2026-08-11T17:00:00.000Z",
+      "description": "Future Task deadline used by task-document grant requests"
+    },
+    {
+      "key": "grantExpiresAt",
+      "value": "2026-08-10T17:00:00.000Z",
+      "description": "Requested grant expiry; Permission Service caps it at Task deadline"
+    },
+    {
+      "key": "documentId",
+      "value": "",
+      "description": "Document ID (saved by 4.1)"
+    },
+    {
+      "key": "taskDocumentAssociationId",
+      "value": "",
+      "description": "TaskDocument association ID (saved by task-document attach)"
+    },
+    {
+      "key": "taskDocumentGrantId",
+      "value": "",
+      "description": "Task-scoped Document Grant ID (saved by task-document attach)"
+    },
+    {
+      "key": "downloadTicketId",
+      "value": "",
+      "description": "Download ticket ID (saved by task-document download request)"
+    },
+    {
+      "key": "auditEventId",
+      "value": "",
+      "description": "Audit event ID (set after listing audit events)"
+    },
+    {
+      "key": "notificationId",
+      "value": "",
+      "description": "Notification ID (set after listing notifications)"
+    },
+    {
+      "key": "alertId",
+      "value": "",
+      "description": "Security alert ID (set after listing alerts)"
+    },
+    {
+      "key": "grantId",
+      "value": "",
+      "description": "Primary permission grant ID"
+    },
+    {
+      "key": "delegatedGrantId",
+      "value": "",
+      "description": "Delegated child grant ID"
+    },
+    {
+      "key": "ticketId",
+      "value": "",
+      "description": "Legacy secure-download ticket ID"
+    },
+    {
+      "key": "downloadTicketId2",
+      "value": "",
+      "description": "Second secure-download ticket ID"
+    },
+    {
+      "key": "recordId",
+      "value": "",
+      "description": "Record ID"
+    },
+    {
+      "key": "transferPackageId",
+      "value": "",
+      "description": "Transfer package ID"
+    },
+    {
+      "key": "holdId",
+      "value": "",
+      "description": "Retention hold ID"
+    },
+    {
+      "key": "ruleId",
+      "value": "",
+      "description": "Monitoring rule ID"
+    },
+    {
+      "key": "hierarchyParentTaskId",
+      "value": "",
+      "description": "Parent task used by the hierarchy flow"
+    },
+    {
+      "key": "hierarchyChildOneTaskId",
+      "value": "",
+      "description": "First child task used by the hierarchy flow"
+    },
+    {
+      "key": "hierarchyChildTwoTaskId",
+      "value": "",
+      "description": "Second child task used by the hierarchy flow"
+    },
+    {
+      "key": "hierarchyParentSubmissionId",
+      "value": "",
+      "description": "Parent submission used by the hierarchy flow"
+    },
+    {
+      "key": "hierarchyChildOneSubmissionId",
+      "value": "",
+      "description": "First child submission used by the hierarchy flow"
+    },
+    {
+      "key": "hierarchyChildTwoSubmissionId",
+      "value": "",
+      "description": "Second child submission used by the hierarchy flow"
+    },
+    {
+      "key": "registeredToken",
+      "value": "",
+      "description": "Backward-compatible registration token variable"
+    },
+    {
+      "key": "registeredRefreshToken",
+      "value": "",
+      "description": "Backward-compatible registration token variable"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.collectionVariables.set('currentTimestamp', new Date().toISOString());",
+          "pm.collectionVariables.set('taskDeadline', new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString());",
+          "pm.collectionVariables.set('grantExpiresAt', new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString());",
+          "pm.collectionVariables.set('randomId', pm.variables.replaceIn('{{$guid}}'));"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const requestName = pm.info.requestName || '';",
+          "const expectedNegative = /\\(Should (REJECT|DENY)\\)/.test(requestName);",
+          "pm.test('Expected HTTP class', function () {",
+          "  if (expectedNegative) pm.expect(pm.response.code).to.be.within(400, 499);",
+          "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "description": "Login/register multiple identities. Each login test script automatically saves access_token and refresh_token into creatorToken, adminToken, assigneeToken, or archivistToken.",
+      "item": [
+        {
+          "name": "1.1 Login as Task Creator (EMPLOYEE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"employee@c17.local\",\n  \"password\": \"Employee123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login as the seeded EMPLOYEE who creates and reviews the task. The test script saves access_token to {{creatorToken}} and keeps {{empToken}} as a backward-compatible alias."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "  pm.collectionVariables.set('creatorToken', res.access_token);",
+                  "  pm.collectionVariables.set('creatorRefreshToken', res.refresh_token);",
+                  "  pm.collectionVariables.set('empToken', res.access_token);",
+                  "  pm.collectionVariables.set('empRefreshToken', res.refresh_token);",
+                  "  console.log('Task creator JWT saved.');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.2 Login as Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@c17.local\",\n  \"password\": \"Admin123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login as the seeded admin user.\n\nSave access_token to variable {{adminToken}}."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "  pm.collectionVariables.set('adminToken', res.access_token);",
+                  "  pm.collectionVariables.set('adminRefreshToken', res.refresh_token);",
+                  "  console.log('Admin JWT saved.');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.3 Register Task Assignee (EMPLOYEE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"assignee-{{$timestamp}}@c17.local\",\n  \"password\": \"{{assigneePassword}}\",\n  \"role\": \"EMPLOYEE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Register a dynamic EMPLOYEE who will receive the task. The backend provisions this identity in the user-role directory. Run 1.3.1 next to login and save its JWT."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.email) {",
+                  "  pm.collectionVariables.set('assigneeEmail', res.email);",
+                  "  pm.collectionVariables.set('assigneeId', res.id);",
+                  "  pm.collectionVariables.set('registeredEmail', res.email);",
+                  "  pm.collectionVariables.set('registeredPassword', pm.collectionVariables.get('assigneePassword'));",
+                  "  pm.collectionVariables.set('registeredUserId', res.id);",
+                  "  console.log('Assignee identity saved.');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.3.1 Login as Task Assignee (EMPLOYEE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{assigneeEmail}}\",\n  \"password\": \"{{assigneePassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login as the dynamic task assignee. The test script saves access_token to {{assigneeToken}} and refresh_token to {{assigneeRefreshToken}}."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "  pm.collectionVariables.set('assigneeToken', res.access_token);",
+                  "  pm.collectionVariables.set('assigneeRefreshToken', res.refresh_token);",
+                  "  pm.collectionVariables.set('registeredToken', res.access_token);",
+                  "  pm.collectionVariables.set('registeredRefreshToken', res.refresh_token);",
+                  "  console.log('Task assignee JWT saved.');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.3.2 Register Archivist (EMPLOYEE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"archivist-{{$timestamp}}@c17.local\",\n  \"password\": \"{{archivistPassword}}\",\n  \"role\": \"EMPLOYEE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Register a second dynamic EMPLOYEE for archive receiving. Run 1.3.3 next, then use 2.4 to grant ARCHIVE_RECEIVE."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.email) {",
+                  "  pm.collectionVariables.set('archivistEmail', res.email);",
+                  "  pm.collectionVariables.set('archivistId', res.id);",
+                  "  console.log('Archivist identity saved.');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.3.3 Login as Archivist (EMPLOYEE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{archivistEmail}}\",\n  \"password\": \"{{archivistPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login as the second EMPLOYEE. The test script saves the JWT to {{archivistToken}}. Refresh it with 1.4.2 after ADMIN grants ARCHIVE_RECEIVE."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "  pm.collectionVariables.set('archivistToken', res.access_token);",
+                  "  pm.collectionVariables.set('archivistRefreshToken', res.refresh_token);",
+                  "  console.log('Archivist JWT saved.');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.4 Refresh Task Creator Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{creatorRefreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Rotate the task creator refresh token. The new JWT is saved to {{creatorToken}}."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "  pm.collectionVariables.set('creatorToken', res.access_token);",
+                  "  pm.collectionVariables.set('creatorRefreshToken', res.refresh_token);",
+                  "  pm.collectionVariables.set('empToken', res.access_token);",
+                  "  pm.collectionVariables.set('empRefreshToken', res.refresh_token);",
+                  "  console.log('Task creator JWT refreshed.');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.4.1 Refresh Task Assignee Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{assigneeRefreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Run after ADMIN grants ARCHIVE_SUBMIT or DISPOSAL_APPROVE. The refreshed JWT is saved to {{assigneeToken}}."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "  pm.collectionVariables.set('assigneeToken', res.access_token);",
+                  "  pm.collectionVariables.set('assigneeRefreshToken', res.refresh_token);",
+                  "  console.log('Task assignee JWT refreshed.');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.4.2 Refresh Archivist Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{archivistRefreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Run after ADMIN grants ARCHIVE_RECEIVE. The refreshed JWT is saved to {{archivistToken}}."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "  pm.collectionVariables.set('archivistToken', res.access_token);",
+                  "  pm.collectionVariables.set('archivistRefreshToken', res.refresh_token);",
+                  "  console.log('Archivist JWT refreshed.');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.5 Logout Creator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{empRefreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Revoke the refresh token and clear the Redis session.\n\nAfter logout, the refresh token is no longer valid."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. User Management",
+      "description": "ADMIN-only user directory and capability flow. Run 2.3/2.4/2.5 with adminToken, then 1.4.1/1.4.2 to refresh the affected employee JWTs and verify the new claims.",
+      "item": [
+        {
+          "name": "2.1 List All Users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "List all users in the user-role directory. Seeded users include admin@c17.local and employee@c17.local. A newly registered employee appears here after 1.3 succeeds with the synchronized backend. Requires the ADMIN token.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "2.2 Get User by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{empId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{empId}}"
+              ]
+            },
+            "description": "Get the seeded employee user by ID.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "2.3 Grant ARCHIVE_SUBMIT Capability",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"capability\": \"ARCHIVE_SUBMIT\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{assigneeId}}/capabilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{assigneeId}}",
+                "capabilities"
+              ]
+            },
+            "description": "ADMIN grants ARCHIVE_SUBMIT to the dynamic task assignee. Run 1.4.1 afterwards so the new JWT contains the capability."
+          }
+        },
+        {
+          "name": "2.4 Grant ARCHIVE_RECEIVE Capability",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"capability\": \"ARCHIVE_RECEIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{archivistId}}/capabilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{archivistId}}",
+                "capabilities"
+              ]
+            },
+            "description": "ADMIN grants ARCHIVE_RECEIVE to the dynamic archivist. Run 1.4.2 afterwards so the archivist JWT contains the capability."
+          }
+        },
+        {
+          "name": "2.5 Grant DISPOSAL_APPROVE Capability",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"capability\": \"DISPOSAL_APPROVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{assigneeId}}/capabilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{assigneeId}}",
+                "capabilities"
+              ]
+            },
+            "description": "ADMIN grants DISPOSAL_APPROVE to the dynamic task assignee. Run 1.4.1 afterwards if testing disposal."
+          }
+        },
+        {
+          "name": "2.6 Lock User Account",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{empId}}/lock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{empId}}",
+                "lock"
+              ]
+            },
+            "description": "Lock the employee account.\n\nLocked accounts cannot login.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "2.7 Unlock User Account",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{empId}}/unlock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{empId}}",
+                "unlock"
+              ]
+            },
+            "description": "Unlock the employee account.\n\nRe-enables login.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "2.8 Employee Tries to Grant Capability (Should REJECT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{assigneeToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"capability\": \"ARCHIVE_RECEIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{archivistId}}/capabilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{archivistId}}",
+                "capabilities"
+              ]
+            },
+            "description": "Security check: an EMPLOYEE token must not be able to grant capabilities. Expected response: 403 Forbidden."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected negative response is a 4xx', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Task Management",
+      "description": "Multi-user task flow: creator creates/assigns/edits and assigns an explicit reviewer; dynamic assignee starts/submits; reviewer lists and reviews submissions. Run 3.1 → 3.4 → 3.4.1 → 3.4.2 → 3.5 → 3.6 → 3.6.1 → 3.6.2 → 3.7 in order.",
+      "item": [
+        {
+          "name": "3.1 Creator Creates Task (CREATED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Test Task {{$timestamp}}\",\n  \"description\": \"Created via Postman for manual testing\",\n  \"deadline\": \"{{taskDeadline}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks"
+              ]
+            },
+            "description": "The seeded task creator creates a task. The response ID is saved to {{taskId}}. Without reviewer_id, the creator is persisted as the default reviewer. Status starts as CREATED; it must be assigned before work can start."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Task is created in CREATED state', function () {",
+                  "  pm.expect(pm.response.code).to.eql(201);",
+                  "  var res = pm.response.json();",
+                  "  pm.expect(res.id).to.be.a('string');",
+                  "  pm.expect(res.status).to.eql('CREATED');",
+                  "  pm.expect(res.creator_id).to.eql(pm.collectionVariables.get('empId'));",
+                  "  pm.expect(res.reviewer_id).to.eql(pm.collectionVariables.get('empId'));",
+                  "  pm.collectionVariables.set('taskId', res.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.2 List Tasks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks?creator_id={{empId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "creator_id",
+                  "value": "{{empId}}"
+                }
+              ]
+            },
+            "description": "List tasks visible to the creator, filtered by the seeded creator ID."
+          }
+        },
+        {
+          "name": "3.3 Get Task Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}"
+              ]
+            },
+            "description": "Get task detail (only direct participants can see full detail). The response includes a safe direct children array; call the same endpoint with a child task ID to load that child when needed. Child documents and submission content are not embedded."
+          }
+        },
+        {
+          "name": "3.4 Creator Assigns Task to Assignee (ASSIGNED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assignee_id\": \"{{assigneeId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/assign",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "assign"
+              ]
+            },
+            "description": "The creator assigns the task to the dynamic EMPLOYEE from 1.3. Task moves CREATED → ASSIGNED and the assignee becomes a direct participant."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.assignee_id) {",
+                  "  pm.collectionVariables.set('assignedAssigneeId', res.assignee_id);",
+                  "  console.log('Assigned employee ID saved: ' + res.assignee_id);",
+                  "}",
+                  "pm.test('Task is assigned to the selected employee', function () {",
+                  "  pm.expect(res.assignee_id).to.eql(pm.collectionVariables.get('assigneeId'));",
+                  "  pm.expect(res.status).to.eql('ASSIGNED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.4.1 Creator Assigns Explicit Reviewer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewer_id\": \"{{archivistId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/reviewer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "reviewer"
+              ]
+            },
+            "description": "Only the task creator may assign the explicit reviewer. The reviewer is added as a direct participant and will receive the submission notification."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Explicit reviewer is assigned', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "  pm.expect(pm.response.json().reviewer_id).to.eql(pm.collectionVariables.get('archivistId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.4.2 Creator Updates Task Metadata",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated task {{$timestamp}}\",\n  \"description\": \"Updated by the task creator\",\n  \"deadline\": \"{{taskDeadline}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}"
+              ]
+            },
+            "description": "Only the task creator may edit title, description, or deadline. Status and workflow transitions remain separate endpoints."
+          }
+        },
+        {
+          "name": "3.5 Assignee Starts Work (IN_PROGRESS)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{assigneeToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "status"
+              ]
+            },
+            "description": "The dynamic assignee starts work. This succeeds only after 3.4 because CREATED → IN_PROGRESS is invalid."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Task starts work', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "  pm.expect(pm.response.json().status).to.eql('IN_PROGRESS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.6 Submit for Review (WAITING_REVIEW)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{assigneeToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Task completed, ready for review\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "submit"
+              ]
+            },
+            "description": "The dynamic assignee submits the task. Task moves to WAITING_REVIEW and the submission ID is saved to {{submissionId}}."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Submission is accepted', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "  var res = pm.response.json();",
+                  "  pm.expect(res.id).to.be.a('string');",
+                  "  pm.collectionVariables.set('submissionId', res.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.6.1 List Task Submissions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{archivistToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/submissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "submissions"
+              ]
+            },
+            "description": "List submissions for the task. Only the submitter, task creator, or configured reviewer may read submission content."
+          }
+        },
+        {
+          "name": "3.6.2 Get One Task Submission",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{archivistToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/submissions/{{submissionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "submissions",
+                "{{submissionId}}"
+              ]
+            },
+            "description": "Get one submission by task ID and submission ID. The backend rejects a submission ID that belongs to another task."
+          }
+        },
+        {
+          "name": "3.7 Approve Task",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{archivistToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"comment\": \"Looks good!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/submissions/{{submissionId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "submissions",
+                "{{submissionId}}",
+                "review"
+              ]
+            },
+            "description": "The explicitly configured reviewer reviews the submission through the task-scoped route. Task moves WAITING_REVIEW → APPROVED. The legacy /api/tasks/submissions/:submissionId/review route remains available for compatibility."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Task review is accepted', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "  pm.expect(pm.response.json().status).to.eql('APPROVED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.8 Block Task [ALTERNATIVE FLOW]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Waiting for external dependency\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/block",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "block"
+              ]
+            },
+            "description": "Alternative branch: run this before submitting/approving the task, or use a fresh task. A terminal APPROVED task cannot be blocked.\n\nStatus is preserved, task cannot transition while blocked."
+          }
+        },
+        {
+          "name": "3.9 Unblock Task [ALTERNATIVE FLOW]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/unblock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "unblock"
+              ]
+            },
+            "description": "Alternative branch: run after 3.8 and before completing the task. Returns to the previous status."
+          }
+        },
+        {
+          "name": "3.10 Add Comment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Comment {{$timestamp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "comments"
+              ]
+            },
+            "description": "Add a comment to the task.\n\nOnly participants can comment."
+          }
+        },
+        {
+          "name": "3.11 List Comments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "comments"
+              ]
+            },
+            "description": "List comments on the task.\n\nOnly participants can view comments."
+          }
+        },
+        {
+          "name": "3.12 View Activity",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/activity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "activity"
+              ]
+            },
+            "description": "View task activity log.\n\nOnly participants can view activity."
+          }
+        },
+        {
+          "name": "3.13 Parent–Child Hierarchy and Approval Gate",
+          "description": "Only the current parent assignee may create children; ancestor oversight is summary-only; every child must be APPROVED before the parent can be APPROVED.",
+          "item": [
+            {
+              "name": "3.13.1 Create Parent Task With Assignee",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Hierarchy Parent {{$timestamp}}\",\n  \"description\": \"Parent task for hierarchy coverage\",\n  \"assignee_id\": \"{{assigneeId}}\",\n  \"deadline\": \"{{taskDeadline}}\"\n}"
+                },
+                "description": "Creates a separate parent task assigned to the dynamic assignee."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Parent task is assigned', function () {",
+                      "  pm.expect(pm.response.code).to.eql(201);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.id).to.be.a('string');",
+                      "  pm.expect(res.status).to.eql('ASSIGNED');",
+                      "  pm.expect(res.creator_id).to.eql(pm.collectionVariables.get('empId'));",
+                      "  pm.expect(res.assignee_id).to.eql(pm.collectionVariables.get('assigneeId'));",
+                      "  pm.expect(res.reviewer_id).to.eql(pm.collectionVariables.get('empId'));",
+                      "  pm.expect(res.parent_task_id).to.eql(null);",
+                      "  pm.collectionVariables.set('hierarchyParentTaskId', res.id);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.13.2 Creator Tries to Create Child (Should REJECT)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Unauthorized Child {{$timestamp}}\",\n  \"description\": \"The parent creator is not the current parent assignee\",\n  \"assignee_id\": \"{{archivistId}}\",\n  \"parent_task_id\": \"{{hierarchyParentTaskId}}\",\n  \"deadline\": \"{{taskDeadline}}\"\n}"
+                },
+                "description": "The parent creator must not be able to create a child while another employee is the current parent assignee."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Only parent assignee may create a child', function () {",
+                      "  pm.expect(pm.response.code).to.eql(403);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.13.3 Parent Assignee Creates Child One",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{assigneeToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Hierarchy Child One {{$timestamp}}\",\n  \"description\": \"First required child task\",\n  \"assignee_id\": \"{{archivistId}}\",\n  \"parent_task_id\": \"{{hierarchyParentTaskId}}\",\n  \"deadline\": \"{{taskDeadline}}\"\n}"
+                },
+                "description": "The current parent assignee creates the first child and assigns it to another employee."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Child one is created by the parent assignee', function () {",
+                      "  pm.expect(pm.response.code).to.eql(201);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.id).to.be.a('string');",
+                      "  pm.expect(res.creator_id).to.eql(pm.collectionVariables.get('assigneeId'));",
+                      "  pm.expect(res.assignee_id).to.eql(pm.collectionVariables.get('archivistId'));",
+                      "  pm.expect(res.reviewer_id).to.eql(pm.collectionVariables.get('assigneeId'));",
+                      "  pm.expect(res.parent_task_id).to.eql(pm.collectionVariables.get('hierarchyParentTaskId'));",
+                      "  pm.expect(res.status).to.eql('ASSIGNED');",
+                      "  pm.collectionVariables.set('hierarchyChildOneTaskId', res.id);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.13.4 Parent Assignee Creates Child Two",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{assigneeToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Hierarchy Child Two {{$timestamp}}\",\n  \"description\": \"Second required child task\",\n  \"assignee_id\": \"{{archivistId}}\",\n  \"parent_task_id\": \"{{hierarchyParentTaskId}}\",\n  \"deadline\": \"{{taskDeadline}}\"\n}"
+                },
+                "description": "A parent may have multiple required child tasks."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Child two is created under the same parent', function () {",
+                      "  pm.expect(pm.response.code).to.eql(201);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.id).to.be.a('string');",
+                      "  pm.expect(res.creator_id).to.eql(pm.collectionVariables.get('assigneeId'));",
+                      "  pm.expect(res.assignee_id).to.eql(pm.collectionVariables.get('archivistId'));",
+                      "  pm.expect(res.reviewer_id).to.eql(pm.collectionVariables.get('assigneeId'));",
+                      "  pm.expect(res.parent_task_id).to.eql(pm.collectionVariables.get('hierarchyParentTaskId'));",
+                      "  pm.expect(res.status).to.eql('ASSIGNED');",
+                      "  pm.collectionVariables.set('hierarchyChildTwoTaskId', res.id);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.13.5 Ancestor Sees Summary-Only Child View",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/{{hierarchyChildOneTaskId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "{{hierarchyChildOneTaskId}}"
+                  ]
+                },
+                "description": "The parent creator receives exactly the six ancestor-oversight summary fields."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Ancestor view is exactly the six-field summary', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(Object.keys(res).sort()).to.eql(['assignee', 'completion_result', 'deadline', 'is_overdue', 'status', 'title']);",
+                      "  pm.expect(res.assignee).to.eql(pm.collectionVariables.get('archivistId'));",
+                      "  pm.expect(res).not.to.have.property('creator_id');",
+                      "  pm.expect(res).not.to.have.property('parent_task_id');",
+                      "  pm.expect(res).not.to.have.property('description');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.13.6 Child Participant Reads Parent (Should REJECT)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{archivistToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/{{hierarchyParentTaskId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "{{hierarchyParentTaskId}}"
+                  ]
+                },
+                "description": "Being a participant in a child does not grant direct access to the parent task."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Descendant participant cannot read the parent', function () {",
+                      "  pm.expect(pm.response.code).to.eql(403);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.13.7 Parent Assignee Starts Parent",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{assigneeToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/{{hierarchyParentTaskId}}/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "{{hierarchyParentTaskId}}",
+                    "status"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Parent enters IN_PROGRESS', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  pm.expect(pm.response.json().status).to.eql('IN_PROGRESS');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.13.8 Submit Parent For Review",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{assigneeToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/{{hierarchyParentTaskId}}/submit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "{{hierarchyParentTaskId}}",
+                    "submit"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"content\": \"Parent work submitted before children are complete\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Parent submission is pending review', function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.id).to.be.a('string');",
+                      "  pm.collectionVariables.set('hierarchyParentSubmissionId', res.id);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.13.9 Approve Parent Before Children (Should REJECT)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/submissions/{{hierarchyParentSubmissionId}}/review",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "submissions",
+                    "{{hierarchyParentSubmissionId}}",
+                    "review"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"APPROVED\",\n  \"comment\": \"Approval must wait for all children\"\n}"
+                },
+                "description": "The parent approval gate rejects while either child is not APPROVED."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Parent approval is blocked by incomplete children', function () {",
+                      "  pm.expect(pm.response.code).to.eql(400);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.13.10 Start Child One",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{archivistToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/{{hierarchyChildOneTaskId}}/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "{{hierarchyChildOneTaskId}}",
+                    "status"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Child one starts work', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  pm.expect(pm.response.json().status).to.eql('IN_PROGRESS');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.13.11 Submit Child One",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{archivistToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/{{hierarchyChildOneTaskId}}/submit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "{{hierarchyChildOneTaskId}}",
+                    "submit"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"content\": \"Child one completed\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Child one submission is pending', function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.id).to.be.a('string');",
+                      "  pm.collectionVariables.set('hierarchyChildOneSubmissionId', res.id);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.13.12 Approve Child One",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{assigneeToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/submissions/{{hierarchyChildOneSubmissionId}}/review",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "submissions",
+                    "{{hierarchyChildOneSubmissionId}}",
+                    "review"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"APPROVED\",\n  \"comment\": \"Child one is complete\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Child one is approved', function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                      "  pm.expect(pm.response.json().status).to.eql('APPROVED');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.13.13 Start Child Two",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{archivistToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/{{hierarchyChildTwoTaskId}}/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "{{hierarchyChildTwoTaskId}}",
+                    "status"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Child two starts work', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  pm.expect(pm.response.json().status).to.eql('IN_PROGRESS');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.13.14 Submit Child Two",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{archivistToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/{{hierarchyChildTwoTaskId}}/submit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "{{hierarchyChildTwoTaskId}}",
+                    "submit"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"content\": \"Child two completed\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Child two submission is pending', function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.id).to.be.a('string');",
+                      "  pm.collectionVariables.set('hierarchyChildTwoSubmissionId', res.id);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.13.15 Approve Child Two",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{assigneeToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/submissions/{{hierarchyChildTwoSubmissionId}}/review",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "submissions",
+                    "{{hierarchyChildTwoSubmissionId}}",
+                    "review"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"APPROVED\",\n  \"comment\": \"Child two is complete\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Child two is approved', function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                      "  pm.expect(pm.response.json().status).to.eql('APPROVED');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.13.16 Approve Parent After All Children",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/submissions/{{hierarchyParentSubmissionId}}/review",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "submissions",
+                    "{{hierarchyParentSubmissionId}}",
+                    "review"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"APPROVED\",\n  \"comment\": \"All required children are approved\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Parent approval succeeds after all children', function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                      "  pm.expect(pm.response.json().status).to.eql('APPROVED');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.13.17 Verify Approved Parent",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/{{hierarchyParentTaskId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "{{hierarchyParentTaskId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Parent task is APPROVED', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.status).to.eql('APPROVED');",
+                      "  pm.expect(res.parent_task_id).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Document Management",
+      "description": "Complete document flow: upload → owner inventory → attach to task → grant PREVIEW/DOWNLOAD → inspect/update one task-document grant → read metadata → download via ticket → detach and revoke.",
+      "item": [
+        {
+          "name": "4.1 Upload & Inventory",
+          "description": "Upload clean documents, verify the owner inventory, and confirm that metadata/version access is denied before a PREVIEW grant.",
+          "item": [
+            {
+              "name": "4.1.1 Upload Clean Document (Multipart)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{empToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": ""
+                    },
+                    {
+                      "key": "title",
+                      "value": "Test Document {{$timestamp}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "document_type",
+                      "value": "MEMO",
+                      "type": "text"
+                    },
+                    {
+                      "key": "owner_id",
+                      "value": "{{empId}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "security_level",
+                      "value": "INTERNAL",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/documents/upload",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "documents",
+                    "upload"
+                  ]
+                },
+                "description": "Upload a document via multipart form.\n\nThe file is:\n1. Scanned by ClamAV (real antivirus)\n2. Checksummed with SHA-256\n3. Encrypted with AES-256-GCM (random DEK, wrapped by KEK)\n4. HMAC-signed for tamper detection\n5. Stored in MinIO as ciphertext\n\nSelect a file in the 'file' field above.\n\nResponse: { document: { id, title, ... }, version: { version, file_size, mime_type, signature } }\n\nNote: object_key is EXCLUDED from the public DTO by design."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Clean upload returns safe public DTOs', function () {",
+                      "  pm.expect(pm.response.code).to.eql(201);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.document.id).to.be.a('string');",
+                      "  pm.expect(res.version.id).to.be.a('string');",
+                      "  pm.expect(res.version.version).to.eql(1);",
+                      "  pm.expect(res.document).not.to.have.property('object_key');",
+                      "  pm.expect(res.version).not.to.have.property('object_key');",
+                      "  pm.collectionVariables.set('documentId', res.document.id);",
+                      "  pm.collectionVariables.set('docVersion', res.version.version);",
+                      "  pm.collectionVariables.set('documentVersionId', res.version.id);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.1.2 Upload and Attach Document from Task (Multipart)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": ""
+                    },
+                    {
+                      "key": "title",
+                      "value": "Task-bound Document {{$timestamp}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "document_type",
+                      "value": "MEMO",
+                      "type": "text"
+                    },
+                    {
+                      "key": "security_level",
+                      "value": "INTERNAL",
+                      "type": "text"
+                    },
+                    {
+                      "key": "task_id",
+                      "value": "{{taskId}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "grants",
+                      "value": "[{\"actor_id\":\"{{assigneeId}}\",\"permissions\":[\"PREVIEW\",\"DOWNLOAD\"],\"expires_at\":\"{{grantExpiresAt}}\"}]",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/documents/upload",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "documents",
+                    "upload"
+                  ]
+                },
+                "description": "Upload from a Task context. The backend creates the Document, TaskDocument association, and explicit task-scoped grants in one workflow. Task membership alone is not enough; grants must list the recipient, permissions, and expiry."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Task-context upload creates association and grants', function () {",
+                      "  pm.expect(pm.response.code).to.eql(201);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.document.id).to.be.a('string');",
+                      "  pm.expect(res.association.task_id).to.eql(pm.collectionVariables.get('taskId'));",
+                      "  pm.expect(res.association.document_id).to.eql(res.document.id);",
+                      "  pm.expect(res.grants).to.be.an('array').and.not.empty;",
+                      "  pm.expect(res.grants[0].actor_id).to.eql(pm.collectionVariables.get('assigneeId'));",
+                      "  pm.expect(res.grants[0].task_id).to.eql(pm.collectionVariables.get('taskId'));",
+                      "  pm.expect(res.grants[0].permissions).to.include.members(['PREVIEW', 'DOWNLOAD']);",
+                      "  pm.collectionVariables.set('taskUploadDocumentId', res.document.id);",
+                      "  pm.collectionVariables.set('taskUploadAssociationId', res.association.id);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.1.3 Upload State-Secret Document (Should REJECT)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{empToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": ""
+                    },
+                    {
+                      "key": "title",
+                      "value": "State Secret {{$timestamp}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "document_type",
+                      "value": "MEMO",
+                      "type": "text"
+                    },
+                    {
+                      "key": "owner_id",
+                      "value": "{{empId}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "declared_state_secret",
+                      "value": "true",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/documents/upload",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "documents",
+                    "upload"
+                  ]
+                },
+                "description": "Upload with declared_state_secret=true.\n\nThis should be REJECTED (400) before Document creation.\nNo Document row, no MinIO objects, no Grants are created.\nA safe denial Audit event is recorded.\n\nSelect any file in the 'file' field."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Upload is rejected before a public document is created', function () {",
+                      "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.1.4 Upload Infected File (ClamAV REJECT)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{empToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "text",
+                      "value": "X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"
+                    },
+                    {
+                      "key": "title",
+                      "value": "EICAR Test {{$timestamp}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "document_type",
+                      "value": "MEMO",
+                      "type": "text"
+                    },
+                    {
+                      "key": "owner_id",
+                      "value": "{{empId}}",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/documents/upload",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "documents",
+                    "upload"
+                  ]
+                },
+                "description": "Upload the EICAR antivirus test file.\n\nClamAV will detect it and reject the upload (HTTP 400+).\nNo Document row or MinIO object remains after rejection.\n\nThe EICAR string is the standard antivirus test file."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Upload is rejected before a public document is created', function () {",
+                      "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.1.5 List Documents",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{empToken}}"
+                  }
+                ],
+                "url": {
+          "raw": "{{baseUrl}}/api/documents",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "documents"
+                  ],
+          "query": []
+                },
+        "description": "List documents in the authenticated owner's inventory. The owner is derived from the Bearer token; no owner_id query parameter is required."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Document list contains the uploaded document', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  var docs = pm.response.json();",
+                      "  pm.expect(docs).to.be.an('array');",
+                      "  pm.expect(docs.some(function (doc) { return doc.id === pm.collectionVariables.get('documentId'); })).to.eql(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.1.6 Get Document Metadata (Should DENY)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{empToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/documents/{{documentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "documents",
+                    "{{documentId}}"
+                  ]
+                },
+                "description": "Get document metadata before Task–Document attach.\n\nThe owner inventory can find the uploaded Document, but metadata requires an explicit PREVIEW Grant."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Document metadata is denied before PREVIEW grant', function () {",
+                      "  pm.expect(pm.response.code).to.eql(403);",
+                      "  pm.expect(pm.response.json().message).to.contain('NO_GRANT');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.1.7 List Document Versions (Should DENY)",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/documents/{{documentId}}/versions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "documents",
+                    "{{documentId}}",
+                    "versions"
+                  ]
+                },
+                "description": "List all versions of the document.\n\nThis standalone upload has no PREVIEW Grant yet, so the request is denied until 5.1 attaches and grants it.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{empToken}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Document versions are denied before PREVIEW grant', function () {",
+                      "  pm.expect(pm.response.code).to.eql(403);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "4.2 Task–Document Sharing",
+          "description": "Attach a document to a task and grant the assignee PREVIEW and DOWNLOAD. Use the assignee token for the positive access checks.",
+          "item": [
+            {
+              "name": "4.2.1 Attach Document and Grant Assignee (PREVIEW + DOWNLOAD)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"document_id\": \"{{documentId}}\",\n  \"grants\": [\n    {\n      \"actor_id\": \"{{assigneeId}}\",\n      \"permissions\": [\"PREVIEW\", \"DOWNLOAD\"],\n      \"expires_at\": \"{{grantExpiresAt}}\"\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/{{taskId}}/documents",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "{{taskId}}",
+                    "documents"
+                  ]
+                },
+                "description": "Creator attaches the uploaded Document to the assigned Task and creates one explicit task-scoped Grant for the Assignee. The backend validates the Task, direct recipient, Document ownership/share authority, Task–Document association, and expiry. It saves both association and Grant IDs automatically."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Association and explicit task grant are created', function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.association.id).to.be.a('string');",
+                      "  pm.expect(res.association.task_id).to.eql(pm.collectionVariables.get('taskId'));",
+                      "  pm.expect(res.association.document_id).to.eql(pm.collectionVariables.get('documentId'));",
+                      "  pm.expect(res.grants).to.be.an('array').and.not.empty;",
+                      "  pm.expect(res.grants[0].actor_id).to.eql(pm.collectionVariables.get('assigneeId'));",
+                      "  pm.expect(res.grants[0].task_id).to.eql(pm.collectionVariables.get('taskId'));",
+                      "  pm.expect(res.grants[0].resource_id).to.eql(pm.collectionVariables.get('documentId'));",
+                      "  pm.expect(res.grants[0].permissions).to.include.members(['PREVIEW', 'DOWNLOAD']);",
+                      "  pm.collectionVariables.set('taskDocumentAssociationId', res.association.id);",
+                      "  pm.collectionVariables.set('taskDocumentGrantId', res.grants[0].id);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.2.2 List Accessible Task Documents as Assignee",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{assigneeToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/{{taskId}}/documents",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "{{taskId}}",
+                    "documents"
+                  ]
+                },
+                "description": "Returns only attached Documents for which the Assignee has a valid PREVIEW Grant scoped to this Task. Direct Task membership alone is not enough."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Assignee sees only explicitly accessible task documents', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  var rows = pm.response.json();",
+                      "  pm.expect(rows).to.be.an('array');",
+                      "  var row = rows.find(function (entry) { return entry.document_id === pm.collectionVariables.get('documentId'); });",
+                      "  pm.expect(row).to.exist;",
+                      "  pm.expect(row.permissions).to.include.members(['PREVIEW', 'DOWNLOAD']);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.2.3 Get Shared Document Metadata as Assignee",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{assigneeToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/documents/{{documentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "documents",
+                    "{{documentId}}"
+                  ]
+                },
+                "description": "Document detail succeeds because the Assignee has a valid task-scoped PREVIEW Grant and the association still exists."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Shared metadata is visible without object storage key', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.id).to.eql(pm.collectionVariables.get('documentId'));",
+                      "  pm.expect(res).not.to.have.property('object_key');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.2.4 Request Download Ticket as Assignee",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{assigneeToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"task_id\": \"{{taskId}}\",\n  \"version\": {{docVersion}},\n  \"expires_in_seconds\": 900\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/documents/{{documentId}}/download-ticket",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "documents",
+                    "{{documentId}}",
+                    "download-ticket"
+                  ]
+                },
+                "description": "Requires DOWNLOAD on the Document. The ticket is bound to this Assignee and checked again at redemption."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Download ticket is bound to task, document, actor, and version', function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.id).to.be.a('string');",
+                      "  pm.expect(res.document_id).to.eql(pm.collectionVariables.get('documentId'));",
+                      "  pm.expect(res.task_id).to.eql(pm.collectionVariables.get('taskId'));",
+                      "  pm.expect(res.version).to.eql(Number(pm.collectionVariables.get('docVersion')));",
+                      "  pm.expect(res.actor_id).to.eql(pm.collectionVariables.get('assigneeId'));",
+                      "  pm.collectionVariables.set('downloadTicketId', res.id);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.2.5 Redeem Download Ticket as Assignee",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{assigneeToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticket_id\": \"{{downloadTicketId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/documents/{{documentId}}/versions/{{docVersion}}/redeem",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "documents",
+                    "{{documentId}}",
+                    "versions",
+                    "{{docVersion}}",
+                    "redeem"
+                  ]
+                },
+                "description": "Streams plaintext only after ticket, grant, association, signature, and checksum checks pass."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Download ticket redeems to plaintext once', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  var contentType = pm.response.headers.get('content-type') || '';",
+                      "  pm.expect(contentType).not.to.include('application/json');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.2.6 Unrelated Employee Lists Task Documents (Should REJECT)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{archivistToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/{{taskId}}/documents",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "{{taskId}}",
+                    "documents"
+                  ]
+                },
+                "description": "An Employee who is not the Creator, current Assignee, or explicit Task Participant must receive 403."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Unrelated employee is denied task-document listing', function () {",
+                      "  pm.expect(pm.response.code).to.eql(403);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "4.3 Permission Management",
+          "description": "Create, inspect, delegate, and revoke task-scoped document grants. PREVIEW controls reading; DOWNLOAD controls ticket creation.",
+          "item": [
+            {
+              "name": "4.3.1 Create Grant (PREVIEW + DOWNLOAD + DISPOSE)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"grantor_id\": \"{{adminId}}\",\n  \"actor_id\": \"{{assigneeId}}\",\n  \"resource_type\": \"DOCUMENT\",\n  \"resource_id\": \"{{documentId}}\",\n  \"permissions\": [\"PREVIEW\", \"DOWNLOAD\", \"DISPOSE\"],\n  \"task_id\": \"{{taskId}}\",\n  \"expires_at\": \"{{grantExpiresAt}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/permissions/grants",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permissions",
+                    "grants"
+                  ]
+                },
+                "description": "Create a primary grant as ADMIN for the employee. The request goes through the Gateway; the employee token is intentionally not used because primary-grant creation is an administrator operation.\n\ntask_id is required — grants must be justified by a task.\nexpires_at caps when the grant becomes inactive."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Admin primary grant is task-bound and capped', function () {",
+                      "  pm.expect(pm.response.code).to.eql(201);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.id).to.be.a('string');",
+                      "  pm.expect(res.grantor_id).to.eql(pm.collectionVariables.get('adminId'));",
+                      "  pm.expect(res.actor_id).to.eql(pm.collectionVariables.get('assigneeId'));",
+                      "  pm.expect(res.resource_type).to.eql('DOCUMENT');",
+                      "  pm.expect(res.resource_id).to.eql(pm.collectionVariables.get('documentId'));",
+                      "  pm.expect(res.task_id).to.eql(pm.collectionVariables.get('taskId'));",
+                      "  pm.expect(res.status).to.eql('ACTIVE');",
+                      "  pm.expect(res.permissions).to.include.members(['PREVIEW', 'DOWNLOAD', 'DISPOSE']);",
+                      "  pm.expect(new Date(res.effective_expires_at).getTime()).to.be.at.most(new Date(res.expires_at).getTime());",
+                      "  pm.collectionVariables.set('grantId', res.id);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.3.2 Check Permission (PREVIEW) [INTERNAL DIAGNOSTIC]",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"actor_id\": \"{{assigneeId}}\",\n  \"actor_role\": \"EMPLOYEE\",\n  \"resource_type\": \"DOCUMENT\",\n  \"resource_id\": \"{{documentId}}\",\n  \"action\": \"PREVIEW\",\n  \"task_id\": \"{{taskId}}\",\n  \"correlation_id\": \"{{$uuid}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{permUrl}}/internal/permissions/check",
+                  "host": [
+                    "{{permUrl}}"
+                  ],
+                  "path": [
+                    "internal",
+                    "permissions",
+                    "check"
+                  ]
+                },
+                "description": "INTERNAL DIAGNOSTIC ONLY — call the Permission Service directly to evaluate a decision. The public Gateway intentionally rejects /api/permissions/internal/* requests.\n\nShould return { allowed: true } after grant creation.\n\nNote: ADMIN + any content action = DENIED (ADMIN_CONTENT_DENIED)."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Permission diagnostic allows PREVIEW only with task context', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.allowed).to.eql(true);",
+                      "  pm.expect(res.effective_expires_at).to.be.a('string');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.3.3 Check Permission (DOWNLOAD) [INTERNAL DIAGNOSTIC]",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"actor_id\": \"{{assigneeId}}\",\n  \"actor_role\": \"EMPLOYEE\",\n  \"resource_type\": \"DOCUMENT\",\n  \"resource_id\": \"{{documentId}}\",\n  \"action\": \"DOWNLOAD\",\n  \"task_id\": \"{{taskId}}\",\n  \"correlation_id\": \"{{$uuid}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{permUrl}}/internal/permissions/check",
+                  "host": [
+                    "{{permUrl}}"
+                  ],
+                  "path": [
+                    "internal",
+                    "permissions",
+                    "check"
+                  ]
+                },
+                "description": "INTERNAL DIAGNOSTIC ONLY — call the Permission Service directly to evaluate a decision. The public Gateway intentionally rejects /api/permissions/internal/* requests.\n\nRequired before creating a download ticket."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Permission diagnostic allows DOWNLOAD only with task context', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.allowed).to.eql(true);",
+                      "  pm.expect(res.effective_expires_at).to.be.a('string');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.3.4 Delegate Permission Outside Parent (Should REJECT)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{assigneeToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"actor_id\": \"{{empId}}\",\n  \"permissions\": [\"UPDATE\"]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/permissions/grants/{{grantId}}/delegate",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permissions",
+                    "grants",
+                    "{{grantId}}",
+                    "delegate"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Delegation cannot exceed parent permissions', function () {",
+                      "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.3.5 Admin Content Permission Decision (allowed=false)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"actor_id\": \"{{adminId}}\",\n  \"actor_role\": \"ADMIN\",\n  \"resource_type\": \"DOCUMENT\",\n  \"resource_id\": \"{{documentId}}\",\n  \"action\": \"PREVIEW\",\n  \"task_id\": \"{{taskId}}\",\n  \"correlation_id\": \"{${uuid}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{permUrl}}/internal/permissions/check",
+                  "host": [
+                    "{{permUrl}}"
+                  ],
+                  "path": [
+                    "internal",
+                    "permissions",
+                    "check"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('ADMIN content access is hard-denied', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.allowed).to.eql(false);",
+                      "  pm.expect(res.reason_code).to.eql('ADMIN_CONTENT_DENIED');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.3.6 Delegate Grant",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{assigneeToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"actor_id\": \"{{empId}}\",\n  \"permissions\": [\"PREVIEW\"]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/permissions/grants/{{grantId}}/delegate",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permissions",
+                    "grants",
+                    "{{grantId}}",
+                    "delegate"
+                  ]
+                },
+                "description": "Delegate a visible employee grant through the Gateway. The authenticated caller must be the grant actor or grantor; the target actor_id is only the delegation recipient.\n\nChild grant's permissions ⊆ parent permissions.\nChild's effective_expires_at ≤ parent's."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Delegation is a bounded subset to a direct participant', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.actor_id).to.eql(pm.collectionVariables.get('empId'));",
+                      "  pm.expect(res.parent_grant_id).to.eql(pm.collectionVariables.get('grantId'));",
+                      "  pm.expect(res.permissions).to.eql(['PREVIEW']);",
+                      "  pm.expect(res.task_id).to.eql(pm.collectionVariables.get('taskId'));",
+                      "  pm.expect(new Date(res.effective_expires_at).getTime()).to.be.at.most(new Date(pm.collectionVariables.get('grantExpiresAt')).getTime());",
+                      "  pm.collectionVariables.set('delegatedGrantId', res.id);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.3.7 Revoke Grant",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{assigneeToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Access no longer needed\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/permissions/grants/{{grantId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permissions",
+                    "grants",
+                    "{{grantId}}"
+                  ]
+                },
+                "description": "Revoke the visible employee grant through the Gateway. The authenticated caller must be the grant actor or grantor.\n\nCascades to all descendant grants. No residual access survives."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Revoking parent grant cascades', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.id).to.eql(pm.collectionVariables.get('grantId'));",
+                      "  pm.expect(res.status).to.eql('REVOKED');",
+                      "  pm.expect(res.revoked_at).to.be.a('string');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.3.8 List Grants",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/permissions/grants?task_id={{taskId}}&resource_id={{documentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permissions",
+                    "grants"
+                  ],
+                  "query": [
+                    {
+                      "key": "task_id",
+                      "value": "{{taskId}}"
+                    },
+                    {
+                      "key": "resource_id",
+                      "value": "{{documentId}}"
+                    }
+                  ]
+                },
+                "description": "List the authenticated employee's grants. The Gateway/service scope actor_id to the caller; changing it to another user should return 403.\n\nThis is the public client route.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Grant listing shows parent and delegated grants revoked', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  var grants = pm.response.json().items || pm.response.json();",
+                      "  pm.expect(grants).to.be.an('array');",
+                      "  var parent = grants.find(function (grant) { return grant.id === pm.collectionVariables.get('grantId'); });",
+                      "  var child = grants.find(function (grant) { return grant.id === pm.collectionVariables.get('delegatedGrantId'); });",
+                      "  pm.expect(parent.status).to.eql('REVOKED');",
+                      "  pm.expect(child.status).to.eql('REVOKED');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.3.9 Get Delegated Grant After Parent Revoke",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/permissions/grants/{{delegatedGrantId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permissions",
+                    "grants",
+                    "{{delegatedGrantId}}"
+                  ]
+                },
+                "description": "Inspect the delegated grant and verify its cascade status."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Delegated grant remains linked and revoked', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.status).to.eql('REVOKED');",
+                      "  pm.expect(res.parent_grant_id).to.eql(pm.collectionVariables.get('grantId'));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.3.10 List Grants for This Task–Document",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/{{taskId}}/documents/{{documentId}}/grants?page=1&page_size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "{{taskId}}",
+                    "documents",
+                    "{{documentId}}",
+                    "grants"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "page_size",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "List grants for the exact Task–Document association. The response is { items, pagination }."
+              }
+            },
+            {
+              "name": "4.3.11 Update One Task–Document Grant",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"permissions\": [\"PREVIEW\", \"DOWNLOAD\"],\n  \"expires_at\": \"{{grantExpiresAt}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/{{taskId}}/documents/{{documentId}}/grants/{{taskDocumentGrantId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "{{taskId}}",
+                    "documents",
+                    "{{documentId}}",
+                    "grants",
+                    "{{taskDocumentGrantId}}"
+                  ]
+                },
+                "description": "Update one grant's permissions and/or expiry without detaching the document."
+              }
+            },
+            {
+              "name": "4.3.12 Revoke One Task–Document Grant [ALTERNATIVE FLOW]",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Access is no longer needed\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/{{taskId}}/documents/{{documentId}}/grants/{{taskDocumentGrantId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "{{taskId}}",
+                    "documents",
+                    "{{documentId}}",
+                    "grants",
+                    "{{taskDocumentGrantId}}"
+                  ]
+                },
+                "description": "Alternative branch: revoke only one grant. The association and other grants remain active. Skip this request before the secure-download flow."
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.4 Secure Download",
+          "description": "Request a download ticket with DOWNLOAD permission, redeem it once, and verify replay is denied.",
+          "item": [
+            {
+              "name": "4.4.1 Create Download Ticket",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{assigneeToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"task_id\": \"{{taskId}}\",\n  \"version\": {{docVersion}},\n  \"expires_in_seconds\": 3600\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/documents/{{documentId}}/download-ticket",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "documents",
+                    "{{documentId}}",
+                    "download-ticket"
+                  ]
+                },
+                "description": "Create a time-limited download ticket.\n\nRequires DOWNLOAD permission.\nTicket is single-use, capped at grant.effective_expires_at."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Secure ticket creation requires and preserves task context', function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                      "  var res = pm.response.json();",
+                      "  pm.expect(res.id).to.be.a('string');",
+                      "  pm.expect(res.document_id).to.eql(pm.collectionVariables.get('documentId'));",
+                      "  pm.expect(res.task_id).to.eql(pm.collectionVariables.get('taskId'));",
+                      "  pm.expect(res.actor_id).to.eql(pm.collectionVariables.get('assigneeId'));",
+                      "  pm.collectionVariables.set('downloadTicketId2', res.id);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.4.2 Redeem Ticket (Download Plaintext)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{empToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticket_id\": \"{{downloadTicketId2}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/documents/{{documentId}}/versions/{{docVersion}}/redeem",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "documents",
+                    "{{documentId}}",
+                    "versions",
+                    "{{docVersion}}",
+                    "redeem"
+                  ]
+                },
+                "description": "Redeem the download ticket.\n\nFlow:\n1. Validates ticket (matches doc, version, actor, not used, not expired)\n2. Calls Document Security to retrieve ciphertext from MinIO\n3. Unwraps DEK using KEK\n4. AES-256-GCM decrypt\n5. Verifies SHA-256 checksum\n6. Streams plaintext back\n\nResponse: application/octet-stream (raw file bytes)\n\nIMPORTANT: The ticket is now USED and cannot be redeemed again."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Secure ticket redeems to non-JSON plaintext', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  pm.expect(pm.response.headers.get('content-type') || '').not.to.include('application/json');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.4.3 Replay Ticket (Should DENY)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{empToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticket_id\": \"{{downloadTicketId2}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/documents/{{documentId}}/versions/{{docVersion}}/redeem",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "documents",
+                    "{{documentId}}",
+                    "versions",
+                    "{{docVersion}}",
+                    "redeem"
+                  ]
+                },
+                "description": "Attempt to replay a used ticket.\n\nShould return 403 with reason_code: DOWNLOAD_TICKET_ALREADY_USED.\nTickets are single-use by design."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Used secure ticket cannot be replayed', function () {",
+                      "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "4.5 Detach & Revoke Lifecycle",
+          "description": "Detach the document from the task, revoke task-scoped grants, and verify the assignee loses document access.",
+          "item": [
+            {
+              "name": "4.5.1 Detach Document and Revoke Task Grants",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tasks/{{taskId}}/documents/{{documentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "{{taskId}}",
+                    "documents",
+                    "{{documentId}}"
+                  ]
+                },
+                "description": "Detaches only this Task–Document association and revokes Grants with this task_id. The Document, versions, MinIO object, and Grants belonging to another Task remain intact."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Detaching removes association and revokes task grants', function () {",
+                      "  pm.expect(pm.response.code).to.eql(204);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.5.2 Verify Task-Scoped Grant Revoked",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/permissions/grants?task_id={{taskId}}&resource_id={{documentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permissions",
+                    "grants"
+                  ],
+                  "query": [
+                    {
+                      "key": "task_id",
+                      "value": "{{taskId}}"
+                    },
+                    {
+                      "key": "resource_id",
+                      "value": "{{documentId}}"
+                    }
+                  ]
+                },
+                "description": "The task-document grant remains as a revoked audit record after association removal."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Detach cascades to task-scoped grant', function () {",
+                      "  pm.expect(pm.response.code).to.eql(200);",
+                      "  var grants = pm.response.json().items || pm.response.json();",
+                      "  var grant = grants.find(function (entry) { return entry.id === pm.collectionVariables.get('taskDocumentGrantId'); });",
+                      "  pm.expect(grant).to.exist;",
+                      "  pm.expect(grant.status).to.eql('REVOKED');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.5.3 Assignee Access After Detach (Should REJECT)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{assigneeToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/documents/{{documentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "documents",
+                    "{{documentId}}"
+                  ]
+                },
+                "description": "Should return 403 after detach because the task-scoped Grant's association is no longer valid."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Assignee loses document access after detach', function () {",
+                      "  pm.expect(pm.response.code).to.eql(403);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Audit Log",
+      "description": "Query the append-only, hash-chained audit trail. Verify chain integrity.",
+      "item": [
+        {
+          "name": "5.1 Get Audit Chain Head",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/audit/chain/head",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "audit",
+                "chain",
+                "head"
+              ]
+            },
+            "description": "Get the current hash chain head through the ADMIN-only Gateway route.\n\nReturns the latest sequence number and hash.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "5.2 Verify Audit Chain Integrity",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/audit/chain/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "audit",
+                "chain",
+                "verify"
+              ]
+            },
+            "description": "Verify the entire audit chain integrity through the ADMIN-only Gateway route.\n\nWalks from genesis, recomputing each hash.\nReturns { valid: true } or { valid: false, broken_at: sequence_number }.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "5.3 List Audit Events",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/audit/events?limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "audit",
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "List recent audit events through the ADMIN-only Gateway route.\n\nQuery params: event_type, actor_id, resource_type, resource_id, limit, offset. The first returned event ID is saved for 5.4.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (Array.isArray(res) && res[0] && res[0].id) {",
+                  "  pm.collectionVariables.set('auditEventId', res[0].id);",
+                  "  console.log('Audit event ID saved: ' + res[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.4 Get Audit Event by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/audit/events/{{auditEventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "audit",
+                "events",
+                "{{auditEventId}}"
+              ]
+            },
+            "description": "Get a specific audit event by ID through the ADMIN-only Gateway route.\n\nSave an event ID from the list query to use here.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Records & Transfer Packages",
+      "description": "Manage archival records and transfer packages. Requires ARCHIVE_SUBMIT capability for submission, ARCHIVE_RECEIVE for receiving.",
+      "item": [
+        {
+          "name": "6.1 Create Record",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Record {{$timestamp}}\",\n  \"description\": \"Archival record for testing\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/records",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "records"
+              ]
+            },
+            "description": "Create a new record (EMPLOYEE only, ADMIN denied).\n\nRecord starts in DRAFT status."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  var res = pm.response.json();",
+                  "  if (res.id) {",
+                  "    pm.collectionVariables.set('recordId', res.id);",
+                  "    console.log('Record ID saved: ' + res.id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6.2 Add Entry to Record",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document_id\": \"{{documentId}}\",\n  \"document_version_id\": \"{{documentVersionId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/records/{{recordId}}/entries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "records",
+                "{{recordId}}",
+                "entries"
+              ]
+            },
+            "description": "Add a document version entry to the record."
+          }
+        },
+        {
+          "name": "6.3 Seal Record",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/records/{{recordId}}/seal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "records",
+                "{{recordId}}",
+                "seal"
+              ]
+            },
+            "description": "Seal the record.\n\nNo more entries can be added after sealing. This request also requires an ADMIN-created TRANSFER grant scoped to resource_type=RECORD and this record ID; the document grant in 5.1 is not sufficient."
+          }
+        },
+        {
+          "name": "6.4 Create Transfer Package",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"record_id\": \"{{recordId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transfer-packages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfer-packages"
+              ]
+            },
+            "description": "Create a transfer package.\n\nRequires ARCHIVE_SUBMIT capability + a TRANSFER permission grant scoped to this record/package workflow. ADMIN is denied from this operation."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  var res = pm.response.json();",
+                  "  if (res.id) {",
+                  "    pm.collectionVariables.set('transferPackageId', res.id);",
+                  "    console.log('Transfer Package ID saved: ' + res.id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6.5 Submit Transfer Package",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfer-packages/{{transferPackageId}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfer-packages",
+                "{{transferPackageId}}",
+                "submit"
+              ]
+            },
+            "description": "Submit the transfer package.\n\nStatus: DRAFT → SUBMITTED.\nRequires ARCHIVE_SUBMIT capability and a TRANSFER grant scoped to the package ID."
+          }
+        },
+        {
+          "name": "6.6 Receive Transfer Package",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{archivistToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfer-packages/{{transferPackageId}}/receive",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfer-packages",
+                "{{transferPackageId}}",
+                "receive"
+              ]
+            },
+            "description": "Receive the transfer package as a separate archivist employee.\n\nStatus: SUBMITTED → RECEIVED_CHECKING.\nThe submitter cannot receive their own package; use {{archivistToken}} for a different EMPLOYEE with ARCHIVE_RECEIVE capability."
+          }
+        },
+        {
+          "name": "6.7 Accept Transfer Package",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{archivistToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfer-packages/{{transferPackageId}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfer-packages",
+                "{{transferPackageId}}",
+                "accept"
+              ]
+            },
+            "description": "Accept the transfer package as the archivist employee.\n\nStatus: RECEIVED_CHECKING → ACCEPTED. Requires ARCHIVE_RECEIVE capability."
+          }
+        },
+        {
+          "name": "6.8 Archive Transfer Package",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{archivistToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfer-packages/{{transferPackageId}}/archive",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfer-packages",
+                "{{transferPackageId}}",
+                "archive"
+              ]
+            },
+            "description": "Archive the transfer package as the archivist employee.\n\nStatus: ACCEPTED → ARCHIVED (terminal). Requires ARCHIVE_RECEIVE capability."
+          }
+        },
+        {
+          "name": "6.9 Reject Transfer Package [ALTERNATIVE FLOW]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{archivistToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rejection_reason\": \"Incomplete documentation\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transfer-packages/{{transferPackageId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transfer-packages",
+                "{{transferPackageId}}",
+                "reject"
+              ]
+            },
+            "description": "Alternative to accept/archive: run this on a fresh RECEIVED_CHECKING package, not after 6.7 or 6.6.\n\nRequires ARCHIVE_RECEIVE capability."
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Retention & Disposal",
+      "description": "Manage document retention policies, holds, and disposal. Requires DISPOSAL_APPROVE capability for disposal.",
+      "item": [
+        {
+          "name": "7.1 Check Retention Eligibility",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/retention-disposal/check-eligibility",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "retention-disposal",
+                "check-eligibility"
+              ]
+            },
+            "description": "Check which documents are eligible for disposal.\n\nDocuments with archive status + past expiry become DISPOSED_ELIGIBLE.\nDocuments with active retention holds are excluded."
+          }
+        },
+        {
+          "name": "7.2 Place Retention Hold",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document_id\": \"{{documentId}}\",\n  \"reason\": \"Legal hold for investigation\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/retention-disposal/holds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "retention-disposal",
+                "holds"
+              ]
+            },
+            "description": "Place a retention hold on a document.\n\nDocuments with active holds cannot be disposed."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  var res = pm.response.json();",
+                  "  if (res.id) {",
+                  "    pm.collectionVariables.set('holdId', res.id);",
+                  "    console.log('Hold ID saved: ' + res.id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.3 List Retention Holds",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/retention-disposal/holds?document_id={{documentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "retention-disposal",
+                "holds"
+              ],
+              "query": [
+                {
+                  "key": "document_id",
+                  "value": "{{documentId}}"
+                }
+              ]
+            },
+            "description": "List retention holds for a document.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "7.4 Release Retention Hold",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/retention-disposal/holds/{{holdId}}/release",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "retention-disposal",
+                "holds",
+                "{{holdId}}",
+                "release"
+              ]
+            },
+            "description": "Release a retention hold. Only the EMPLOYEE who placed the hold can release it; another employee or ADMIN must be rejected."
+          }
+        },
+        {
+          "name": "7.5 Approve Disposal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document_id\": \"{{documentId}}\",\n  \"reason\": \"Retention period expired\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/retention-disposal/approve-disposal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "retention-disposal",
+                "approve-disposal"
+              ]
+            },
+            "description": "Approve document disposal.\n\nRequires DISPOSAL_APPROVE capability + DISPOSE permission.\nADMIN is denied from this operation."
+          }
+        },
+        {
+          "name": "7.6 Execute Disposal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document_id\": \"{{documentId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/retention-disposal/execute-disposal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "retention-disposal",
+                "execute-disposal"
+              ]
+            },
+            "description": "Execute the disposal.\n\nRemoves ciphertext from MinIO while preserving audit evidence.\nRequires DISPOSAL_APPROVE capability."
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Notifications",
+      "description": "Manage user notifications and preferences.",
+      "item": [
+        {
+          "name": "8.1 Get Notification Preferences",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/preferences/{{empId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "preferences",
+                "{{empId}}"
+              ]
+            },
+            "description": "Get the caller's notification preferences through the Gateway. An employee token must not be used to read another user's preferences.\n\nReturns email_enabled and in_app_enabled per channel.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "8.2 Update Notification Preferences",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email_enabled\": true,\n  \"in_app_enabled\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/preferences/{{empId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "preferences",
+                "{{empId}}"
+              ]
+            },
+            "description": "Update the caller's notification preferences through the Gateway. The recipient/user ID is checked against the authenticated caller."
+          }
+        },
+        {
+          "name": "8.3 List Notifications",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications?recipient_id={{empId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "recipient_id",
+                  "value": "{{empId}}"
+                }
+              ]
+            },
+            "description": "List notifications for the authenticated employee through the Gateway. Changing recipient_id to another user should return 403.\n\nAdd unread_only=true to filter unread only. The first notification ID is saved for 8.4.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (Array.isArray(res) && res[0] && res[0].id) {",
+                  "  pm.collectionVariables.set('notificationId', res[0].id);",
+                  "  console.log('Notification ID saved: ' + res[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.4 Mark Notification as Read",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/{{notificationId}}/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "{{notificationId}}",
+                "read"
+              ]
+            },
+            "description": "Mark a single notification as read through the Gateway.\n\nSave a notification ID from the caller's list query. A notification belonging to another user must be rejected.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "8.5 Mark All as Read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{empToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipient_id\": \"{{empId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/read-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "read-all"
+              ]
+            },
+            "description": "Mark all notifications as read for the authenticated employee through the Gateway. The recipient_id is checked against the caller."
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Security Monitoring",
+      "description": "Manage security rules, alerts, and automatic account lockout.",
+      "item": [
+        {
+          "name": "9.1 Create Security Rule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Failed Login Alert {{$timestamp}}\",\n  \"description\": \"Alert on repeated failed logins\",\n  \"rule_type\": \"FAILED_LOGIN\",\n  \"threshold\": 3,\n  \"window_minutes\": 15,\n  \"action\": \"ALERT\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/monitoring/rules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "monitoring",
+                "rules"
+              ]
+            },
+            "description": "Create a security monitoring rule through the ADMIN-only Gateway route.\n\nrule_type: FAILED_LOGIN, DENIED_CONTENT_ACCESS\naction: ALERT (MEDIUM severity) or BLOCK (HIGH severity + session revocation)\nthreshold: number of events to trigger\nwindow_minutes: time window for counting"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  var res = pm.response.json();",
+                  "  if (res.id) {",
+                  "    pm.collectionVariables.set('ruleId', res.id);",
+                  "    console.log('Rule ID saved: ' + res.id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9.2 Create BLOCK Rule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Failed Login Block {{$timestamp}}\",\n  \"description\": \"Block account on repeated failed logins\",\n  \"rule_type\": \"FAILED_LOGIN\",\n  \"threshold\": 5,\n  \"window_minutes\": 15,\n  \"action\": \"BLOCK\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/monitoring/rules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "monitoring",
+                "rules"
+              ]
+            },
+            "description": "Create a BLOCK rule through the ADMIN-only Gateway route.\n\nWhen threshold is met:\n1. Creates HIGH severity alert\n2. Revokes ALL active sessions for the user\n3. User must re-login"
+          }
+        },
+        {
+          "name": "9.3 List Security Rules",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/monitoring/rules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "monitoring",
+                "rules"
+              ]
+            },
+            "description": "List all security monitoring rules through the ADMIN-only Gateway route.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "9.4 Toggle Rule",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/monitoring/rules/{{ruleId}}/toggle",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "monitoring",
+                "rules",
+                "{{ruleId}}",
+                "toggle"
+              ]
+            },
+            "description": "Enable or disable a security rule through the ADMIN-only Gateway route."
+          }
+        },
+        {
+          "name": "9.5 List Security Alerts",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/monitoring/alerts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "monitoring",
+                "alerts"
+              ]
+            },
+            "description": "List all security alerts through the ADMIN-only Gateway route.\n\nFilter by: status, severity, actor_id, rule_id. The first alert ID is saved for 9.6.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (Array.isArray(res) && res[0] && res[0].id) {",
+                  "  pm.collectionVariables.set('alertId', res[0].id);",
+                  "  console.log('Alert ID saved: ' + res[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9.6 Resolve Alert",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolved_by\": \"{{adminId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/monitoring/alerts/{{alertId}}/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "monitoring",
+                "alerts",
+                "{{alertId}}",
+                "resolve"
+              ]
+            },
+            "description": "Resolve a security alert through the ADMIN-only Gateway route.\n\nSave an alert ID from the list query."
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Health & Verification",
+      "description": "Verify all services are running and audit chain is intact.",
+      "item": [
+        {
+          "name": "10.1 Gateway Health",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Gateway health endpoint (no auth required)."
+          }
+        },
+        {
+          "name": "10.2 Auth Service Health [INTERNAL DIAGNOSTIC]",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{authUrl}}/health",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Internal service health diagnostic; browser clients must use Gateway Health."
+          }
+        },
+        {
+          "name": "10.3 Document Management Health [INTERNAL DIAGNOSTIC]",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3004/health",
+            "description": "Internal service health diagnostic; browser clients must use Gateway Health."
+          }
+        },
+        {
+          "name": "10.4 Document Security Health [INTERNAL DIAGNOSTIC]",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3005/health",
+            "description": "Internal service health diagnostic; browser clients must use Gateway Health."
+          }
+        },
+        {
+          "name": "10.5 Permission Service Health [INTERNAL DIAGNOSTIC]",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{permUrl}}/health",
+              "host": [
+                "{{permUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Internal service health diagnostic; browser clients must use Gateway Health."
+          }
+        },
+        {
+          "name": "10.6 Audit Service Health [INTERNAL DIAGNOSTIC]",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{auditUrl}}/health",
+              "host": [
+                "{{auditUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Internal service health diagnostic; browser clients must use Gateway Health."
+          }
+        },
+        {
+          "name": "10.7 Full Audit Chain Verify",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/audit/chain/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "audit",
+                "chain",
+                "verify"
+              ]
+            },
+            "description": "Verify the complete audit hash chain through the ADMIN-only Gateway route.\n\nWalks from genesis, recomputing each SHA-256 hash.\nReturns { valid: true } if chain is intact.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

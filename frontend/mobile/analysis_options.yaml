@@ -1,0 +1,12 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    # Enforce null safety
+    avoid_dynamic_calls: true
+    avoid_print: true
+    # Prefer typed over dynamic
+    prefer_typing_uninitialized_variables: true
+    # Good practices
+    prefer_const_constructors: true
+    prefer_const_declarations: true

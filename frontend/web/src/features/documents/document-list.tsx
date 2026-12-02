@@ -9,6 +9,7 @@ import { readSession } from '@/auth/session';
 import type { Document, TaskDocument } from '@/types/document';
 import type { Task, TaskStatus } from '@/types/task';
 import styles from './documents.module.css';
+import { SearchableSelect } from '@/components/searchable-select';
 
 interface DocumentGroups {
   taskGroups: Array<{ task: Task; items: TaskDocument[] }>;
